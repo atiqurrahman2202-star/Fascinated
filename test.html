@@ -147,7 +147,7 @@
     <h1>🌸 Fascinated AI</h1>
 
     <div class="subtitle">
-      Version 2.1 • AI Connection Test
+      Version 2.2 • AI Connection Test
     </div>
 
     <label for="password">
@@ -199,7 +199,8 @@
 
     // ==========================================
     // Fascinated AI Connection Test
-    // Version 2.1
+    // Version 2.2
+    // Conversation Memory Edition
     // ==========================================
 
     const WORKER_URL =
@@ -209,6 +210,17 @@
       "https://atiqurrahman2202-star.github.io";
 
     const REQUEST_TIMEOUT = 60000;
+
+    // ==========================================
+    // Conversation Memory Configuration
+    // Compatible with Worker Version 2.3
+    // ==========================================
+
+    const MAX_HISTORY_MESSAGES = 20;
+
+    const MAX_HISTORY_TEXT_LENGTH = 4000;
+
+    const conversationHistory = [];
 
     // ==========================================
     // HTML Elements
@@ -228,6 +240,72 @@
 
     const responseBox =
       document.getElementById("response");
+
+    // ==========================================
+    // Save Successful Conversation
+    // ==========================================
+
+    function saveConversation(message, reply) {
+
+      // Save user message and AI response
+
+      conversationHistory.push(
+
+        {
+
+          role: "user",
+
+          text: message.slice(
+            0,
+            MAX_HISTORY_TEXT_LENGTH
+          )
+
+        },
+
+        {
+
+          role: "model",
+
+          text: reply.slice(
+            0,
+            MAX_HISTORY_TEXT_LENGTH
+          )
+
+        }
+
+      );
+
+      // Keep only the latest 20 messages
+
+      if (
+        conversationHistory.length >
+        MAX_HISTORY_MESSAGES
+      ) {
+
+        conversationHistory.splice(
+
+          0,
+
+          conversationHistory.length -
+          MAX_HISTORY_MESSAGES
+
+        );
+
+      }
+
+    }
+
+    // ==========================================
+    // Get Conversation History
+    // ==========================================
+
+    function getConversationHistory() {
+
+      return conversationHistory.slice(
+        -MAX_HISTORY_MESSAGES
+      );
+
+    }
 
     // ==========================================
     // Status Message
@@ -488,6 +566,7 @@
 
         // ======================================
         // Cloudflare Worker Request
+        // Conversation Memory Enabled
         // ======================================
 
         const response = await fetch(
@@ -519,7 +598,7 @@
 
               message: message,
 
-              history: []
+              history: getConversationHistory()
 
             }),
 
@@ -611,6 +690,19 @@
 
         ) {
 
+          const reply = data.reply.trim();
+
+          // ====================================
+          // Save successful conversation
+          // User + AI response
+          // ====================================
+
+          saveConversation(message, reply);
+
+          // ====================================
+          // Display successful AI response
+          // ====================================
+
           setStatus(
             "🟢 Gemini AI Connected Successfully",
             "#4ade80"
@@ -620,7 +712,7 @@
 
             "Fascinated 🌸\n\n" +
 
-            data.reply.trim();
+            reply;
 
           return;
 
