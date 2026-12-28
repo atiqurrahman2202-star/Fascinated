@@ -1,0 +1,709 @@
+name: Build Fascinated APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Fascinated Android Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android Platform
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Verify Fascinated Interface
+        run: |
+          set -eu
+
+          if [ ! -s index.html ]; then
+            echo "ERROR: index.html not found or empty."
+            exit 1
+          fi
+
+          echo "Fascinated interface found."
+          wc -c index.html
+
+      - name: Create Android Project
+        run: |
+          set -eu
+
+          mkdir -p android/app/src/main/assets
+
+          mkdir -p \
+            android/app/src/main/java/com/fascinated/ai
+
+          mkdir -p \
+            android/app/src/main/res/values
+
+          cp index.html \
+            android/app/src/main/assets/index.html
+
+          echo "Android project folders created."
+
+      - name: Create Gradle Settings
+        run: |
+          cat > android/settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+
+          dependencyResolutionManagement {
+              repositoriesMode.set(
+                  RepositoriesMode.FAIL_ON_PROJECT_REPOS
+              )
+
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+
+          rootProject.name = "Fascinated"
+
+          include ':app'
+          EOF
+
+      - name: Create Root Build Configuration
+        run: |
+          cat > android/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+              id 'org.jetbrains.kotlin.android' version '2.0.21' apply false
+          }
+          EOF
+
+      - name: Configure Gradle Properties
+        run: |
+          cat > android/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          kotlin.code.style=official
+          EOF
+
+      - name: Create Application Build Configuration
+        run: |
+          cat > android/app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+
+          android {
+
+              namespace 'com.fascinated.ai'
+
+              compileSdk 35
+
+              defaultConfig {
+
+                  applicationId "com.fascinated.ai"
+
+                  minSdk 26
+
+                  targetSdk 34
+
+                  versionCode 1
+
+                  versionName "1.0.0"
+              }
+
+              buildTypes {
+
+                  debug {
+                      minifyEnabled false
+                  }
+
+                  release {
+                      minifyEnabled false
+                  }
+              }
+
+              compileOptions {
+
+                  sourceCompatibility JavaVersion.VERSION_17
+
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+
+          dependencies {
+
+              implementation 'androidx.webkit:webkit:1.12.1'
+
+          }
+          EOF
+
+      - name: Create Android Manifest
+        run: |
+          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+
+          <manifest
+              xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission
+                  android:name="android.permission.INTERNET"/>
+
+              <uses-permission
+                  android:name="android.permission.ACCESS_NETWORK_STATE"/>
+
+              <uses-permission
+                  android:name="android.permission.CAMERA"/>
+
+              <uses-permission
+                  android:name="android.permission.RECORD_AUDIO"/>
+
+              <uses-permission
+                  android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+
+              <uses-feature
+                  android:name="android.hardware.camera"
+                  android:required="false"/>
+
+              <uses-feature
+                  android:name="android.hardware.camera.front"
+                  android:required="false"/>
+
+              <uses-feature
+                  android:name="android.hardware.microphone"
+                  android:required="false"/>
+
+              <application
+
+                  android:label="Fascinated"
+
+                  android:theme="@style/AppTheme"
+
+                  android:allowBackup="false"
+
+                  android:usesCleartextTraffic="false"
+
+                  android:hardwareAccelerated="true"
+
+                  android:supportsRtl="true">
+
+                  <activity
+
+                      android:name=".MainActivity"
+
+                      android:exported="true"
+
+                      android:windowSoftInputMode="adjustResize"
+
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+
+                      <intent-filter>
+
+                          <action
+                              android:name="android.intent.action.MAIN"/>
+
+                          <category
+                              android:name="android.intent.category.LAUNCHER"/>
+
+                      </intent-filter>
+
+                  </activity>
+
+              </application>
+
+          </manifest>
+          EOF
+
+      - name: Create Fascinated Android Theme
+        run: |
+          cat > android/app/src/main/res/values/styles.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+
+          <resources>
+
+              <style
+                  name="AppTheme"
+                  parent="android:style/Theme.Material.NoActionBar">
+
+                  <item name="android:windowNoTitle">true</item>
+
+                  <item name="android:windowBackground">#100D1C</item>
+
+                  <item name="android:statusBarColor">#100D1C</item>
+
+                  <item name="android:navigationBarColor">#100D1C</item>
+
+                  <item name="android:colorAccent">#C49AFF</item>
+
+                  <item name="android:windowLightStatusBar">false</item>
+
+                  <item name="android:windowLightNavigationBar">false</item>
+
+                  <item name="android:windowActionModeOverlay">true</item>
+
+              </style>
+
+          </resources>
+          EOF
+
+      - name: Create Kotlin Main Activity
+        run: |
+          cat > android/app/src/main/java/com/fascinated/ai/MainActivity.kt <<'EOF'
+          package com.fascinated.ai
+
+          import android.Manifest
+          import android.annotation.SuppressLint
+          import android.app.Activity
+          import android.content.pm.PackageManager
+          import android.graphics.Color
+          import android.net.Uri
+          import android.os.Bundle
+          import android.webkit.PermissionRequest
+          import android.webkit.WebChromeClient
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebResourceResponse
+          import android.webkit.WebSettings
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import androidx.webkit.WebViewAssetLoader
+
+          class MainActivity : Activity() {
+
+              private lateinit var webView: WebView
+
+              private var pendingRequest: PermissionRequest? = null
+
+              private var permissionDialogOpen = false
+
+              private var foreground = false
+
+              companion object {
+
+                  private const val PERMISSION_CODE = 1001
+
+                  private const val APP_HOST =
+                      "appassets.androidplatform.net"
+
+                  private const val APP_URL =
+                      "https://appassets.androidplatform.net/assets/index.html"
+              }
+
+              private fun trustedOrigin(uri: Uri): Boolean {
+
+                  return uri.scheme == "https" &&
+                      uri.host == APP_HOST &&
+                      (uri.port == -1 || uri.port == 443)
+              }
+
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(savedInstanceState: Bundle?) {
+
+                  super.onCreate(savedInstanceState)
+
+                  WebView.setWebContentsDebuggingEnabled(false)
+
+                  webView = WebView(this)
+
+                  webView.setBackgroundColor(
+                      Color.parseColor("#100D1C")
+                  )
+
+                  setContentView(webView)
+
+                  val assetLoader = WebViewAssetLoader.Builder()
+
+                      .addPathHandler(
+                          "/assets/",
+                          WebViewAssetLoader.AssetsPathHandler(this)
+                      )
+
+                      .build()
+
+                  webView.settings.apply {
+
+                      javaScriptEnabled = true
+
+                      domStorageEnabled = true
+
+                      allowFileAccess = false
+
+                      allowContentAccess = false
+
+                      mixedContentMode =
+                          WebSettings.MIXED_CONTENT_NEVER_ALLOW
+
+                      mediaPlaybackRequiresUserGesture = false
+
+                      javaScriptCanOpenWindowsAutomatically = false
+
+                      setSupportMultipleWindows(false)
+
+                      setSupportZoom(false)
+
+                      builtInZoomControls = false
+
+                      displayZoomControls = false
+
+                      useWideViewPort = true
+
+                      loadWithOverviewMode = true
+
+                      cacheMode = WebSettings.LOAD_DEFAULT
+                  }
+
+                  webView.webViewClient = object : WebViewClient() {
+
+                      override fun shouldInterceptRequest(
+                          view: WebView,
+                          request: WebResourceRequest
+                      ): WebResourceResponse? {
+
+                          return assetLoader.shouldInterceptRequest(
+                              request.url
+                          )
+                      }
+
+                      override fun shouldOverrideUrlLoading(
+                          view: WebView,
+                          request: WebResourceRequest
+                      ): Boolean {
+
+                          if (!request.isForMainFrame) {
+                              return false
+                          }
+
+                          return request.url.toString() != APP_URL
+                      }
+                  }
+
+                  webView.webChromeClient = object : WebChromeClient() {
+
+                      override fun onPermissionRequest(
+                          request: PermissionRequest
+                      ) {
+
+                          handleMediaPermission(request)
+                      }
+
+                      override fun onPermissionRequestCanceled(
+                          request: PermissionRequest
+                      ) {
+
+                          if (pendingRequest === request) {
+                              pendingRequest = null
+                          }
+                      }
+                  }
+
+                  webView.loadUrl(APP_URL)
+              }
+
+              private fun requestedPermissions(
+                  request: PermissionRequest
+              ): List<String>? {
+
+                  val permissions = mutableListOf<String>()
+
+                  for (resource in request.resources) {
+
+                      when (resource) {
+
+                          PermissionRequest.RESOURCE_VIDEO_CAPTURE -> {
+                              permissions.add(
+                                  Manifest.permission.CAMERA
+                              )
+                          }
+
+                          PermissionRequest.RESOURCE_AUDIO_CAPTURE -> {
+                              permissions.add(
+                                  Manifest.permission.RECORD_AUDIO
+                              )
+                          }
+
+                          else -> return null
+                      }
+                  }
+
+                  return permissions.distinct()
+              }
+
+              private fun handleMediaPermission(
+                  request: PermissionRequest
+              ) {
+
+                  if (
+                      !foreground ||
+                      isFinishing ||
+                      isDestroyed ||
+                      !trustedOrigin(request.origin) ||
+                      pendingRequest != null ||
+                      permissionDialogOpen
+                  ) {
+
+                      request.deny()
+
+                      return
+                  }
+
+                  val permissions = requestedPermissions(request)
+
+                  if (permissions.isNullOrEmpty()) {
+
+                      request.deny()
+
+                      return
+                  }
+
+                  val missing = permissions.filter {
+
+                      checkSelfPermission(it) !=
+                          PackageManager.PERMISSION_GRANTED
+                  }
+
+                  if (missing.isEmpty()) {
+
+                      request.grant(request.resources)
+
+                      return
+                  }
+
+                  pendingRequest = request
+
+                  permissionDialogOpen = true
+
+                  requestPermissions(
+                      missing.toTypedArray(),
+                      PERMISSION_CODE
+                  )
+              }
+
+              override fun onRequestPermissionsResult(
+                  requestCode: Int,
+                  permissions: Array<out String>,
+                  grantResults: IntArray
+              ) {
+
+                  super.onRequestPermissionsResult(
+                      requestCode,
+                      permissions,
+                      grantResults
+                  )
+
+                  if (requestCode != PERMISSION_CODE) {
+                      return
+                  }
+
+                  permissionDialogOpen = false
+
+                  val request = pendingRequest ?: return
+
+                  pendingRequest = null
+
+                  val required = requestedPermissions(request)
+
+                  val granted =
+                      foreground &&
+                      !isFinishing &&
+                      !isDestroyed &&
+                      trustedOrigin(request.origin) &&
+                      grantResults.isNotEmpty() &&
+                      !required.isNullOrEmpty() &&
+                      required.all {
+
+                          checkSelfPermission(it) ==
+                              PackageManager.PERMISSION_GRANTED
+                      }
+
+                  if (granted) {
+
+                      request.grant(request.resources)
+
+                  } else {
+
+                      request.deny()
+                  }
+              }
+
+              private fun stopMediaDevices() {
+
+                  if (!::webView.isInitialized) {
+                      return
+                  }
+
+                  webView.evaluateJavascript(
+                      """
+                      (function() {
+
+                          if (typeof stopDevices === 'function') {
+
+                              stopDevices(false);
+
+                          }
+
+                      })();
+                      """.trimIndent(),
+                      null
+                  )
+              }
+
+              override fun onStart() {
+
+                  super.onStart()
+
+                  foreground = true
+              }
+
+              override fun onResume() {
+
+                  super.onResume()
+
+                  if (::webView.isInitialized) {
+
+                      webView.onResume()
+                  }
+              }
+
+              override fun onPause() {
+
+                  if (::webView.isInitialized) {
+
+                      if (!permissionDialogOpen) {
+                          stopMediaDevices()
+                      }
+
+                      webView.onPause()
+                  }
+
+                  super.onPause()
+              }
+
+              override fun onStop() {
+
+                  foreground = false
+
+                  pendingRequest?.deny()
+
+                  pendingRequest = null
+
+                  stopMediaDevices()
+
+                  super.onStop()
+              }
+
+              @Suppress("DEPRECATION")
+              override fun onBackPressed() {
+
+                  webView.evaluateJavascript(
+                      """
+                      (function() {
+
+                          const modal =
+                              document.getElementById('modal');
+
+                          if (modal && modal.open) {
+
+                              modal.close();
+
+                              return true;
+                          }
+
+                          return false;
+
+                      })();
+                      """.trimIndent()
+                  ) { result ->
+
+                      if (result != "true") {
+
+                          if (webView.canGoBack()) {
+
+                              webView.goBack()
+
+                          } else {
+
+                              finish()
+                          }
+                      }
+                  }
+              }
+
+              override fun onDestroy() {
+
+                  foreground = false
+
+                  pendingRequest?.deny()
+
+                  pendingRequest = null
+
+                  if (::webView.isInitialized) {
+
+                      webView.stopLoading()
+
+                      webView.webChromeClient = null
+
+                      webView.removeAllViews()
+
+                      webView.destroy()
+                  }
+
+                  super.onDestroy()
+              }
+          }
+          EOF
+
+      - name: Build Fascinated APK
+        working-directory: android
+        run: |
+          gradle assembleDebug \
+            --no-daemon \
+            --stacktrace
+
+      - name: Prepare APK
+        run: |
+          set -eu
+
+          mkdir -p output
+
+          cp android/app/build/outputs/apk/debug/app-debug.apk \
+            output/Fascinated.apk
+
+          echo "Fascinated APK generated successfully."
+
+          ls -lh output/Fascinated.apk
+
+      - name: Upload Fascinated APK
+        uses: actions/upload-artifact@v4
+
+        with:
+          name: Fascinated-Android-v1.0.0
+          path: output/Fascinated.apk
+          if-no-files-found: error
+          retention-days: 30
