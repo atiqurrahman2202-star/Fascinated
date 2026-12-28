@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Fascinated AI Test</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #0b0b15;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+      padding: 24px;
+      background: #171726;
+      border: 1px solid #33334a;
+      border-radius: 24px;
+      box-shadow: 0 10px 40px #00000060;
+    }
+
+    h1 {
+      text-align: center;
+      color: #ff8cca;
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #aaaac5;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      background: #0e0e1b;
+      border: 1px solid #393953;
+      color: white;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 18px;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #ff8cca;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(
+        135deg,
+        #ff5fa2,
+        #a855f7
+      );
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #status {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #c7c7da;
+    }
+
+    #response {
+      margin-top: 15px;
+      padding: 18px;
+      background: #0e0e1b;
+      border: 1px solid #33334a;
+      border-radius: 16px;
+      min-height: 100px;
+      font-size: 16px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .footer {
+      color: #8888aa;
+      font-size: 12px;
+      text-align: center;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>🌸 Fascinated AI</h1>
+
+    <div class="subtitle">
+      Version 2.0 • AI Connection Test
+    </div>
+
+    <label for="password">
+      🔐 App Password
+    </label>
+
+    <input
+      type="password"
+      id="password"
+      placeholder="তোমার APP_PASSWORD লিখো"
+      autocomplete="off"
+    >
+
+    <label for="message">
+      💬 তোমার মেসেজ
+    </label>
+
+    <textarea id="message">হ্যালো Fascinated! তুমি কেমন আছো? তুমি কি আমাকে চেনো? তোমার নিজের সম্পর্কে একটু বলো।</textarea>
+
+    <button id="sendButton" type="button">
+      Send Message ❤️
+    </button>
+
+    <div id="status" role="status">
+      🟡 পরীক্ষার জন্য প্রস্তুত
+    </div>
+
+    <div id="response" aria-live="polite">
+      Fascinated-এর উত্তর এখানে দেখা যাবে।
+    </div>
+
+    <div class="footer">
+      Fascinated AI • Powered by Gemini
+    </div>
+
+  </div>
+
+  <script>
+    const WORKER_URL =
+      "https://fascinated-ai.atiqurrahman2202.workers.dev/";
+
+    const passwordInput =
+      document.getElementById("password");
+
+    const messageInput =
+      document.getElementById("message");
+
+    const sendButton =
+      document.getElementById("sendButton");
+
+    const statusBox =
+      document.getElementById("status");
+
+    const responseBox =
+      document.getElementById("response");
+
+    async function testAI() {
+
+      const password = passwordInput.value;
+      const message = messageInput.value.trim();
+
+      if (!password) {
+        statusBox.textContent =
+          "⚠️ প্রথমে পাসওয়ার্ড লিখো।";
+        return;
+      }
+
+      if (!message) {
+        statusBox.textContent =
+          "⚠️ একটি মেসেজ লিখো।";
+        return;
+      }
+
+      sendButton.disabled = true;
+
+      sendButton.textContent =
+        "Connecting...";
+
+      statusBox.textContent =
+        "🟡 Gemini AI-এর সঙ্গে যোগাযোগ করা হচ্ছে...";
+
+      responseBox.textContent =
+        "Fascinated উত্তর তৈরি করছে...";
+
+      const controller = new AbortController();
+
+      const timeout = setTimeout(() => {
+        controller.abort();
+      }, 60000);
+
+      try {
+
+        const response = await fetch(WORKER_URL, {
+
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + password
+          },
+
+          body: JSON.stringify({
+            message: message,
+            history: []
+          }),
+
+          signal: controller.signal
+
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success && data.reply) {
+
+          statusBox.textContent =
+            "🟢 Gemini AI Connected Successfully";
+
+          responseBox.textContent =
+            "Fascinated 🌸\n\n" + data.reply;
+
+        } else {
+
+          statusBox.textContent =
+            "🔴 Connection Failed — " +
+            response.status;
+
+          responseBox.textContent =
+            (data.error || "অজানা সমস্যা হয়েছে।") +
+            (data.apiStatus
+              ? "\nGemini Status: " + data.apiStatus
+              : "");
+
+        }
+
+      } catch (error) {
+
+        statusBox.textContent =
+          "🔴 Connection Error";
+
+        if (error.name === "AbortError") {
+
+          responseBox.textContent =
+            "উত্তর পেতে বেশি সময় লাগছে। আবার চেষ্টা করো।";
+
+        } else {
+
+          responseBox.textContent =
+            "সম্ভাব্য সমস্যা:\n\n" +
+            "১. ALLOWED_ORIGIN সঠিক নয়।\n" +
+            "২. ইন্টারনেট সংযোগে সমস্যা।\n" +
+            "৩. Worker URL অথবা CORS সমস্যা।\n" +
+            "৪. পাসওয়ার্ডে অসমর্থিত অক্ষর রয়েছে।\n\n" +
+            "Current Origin:\n" +
+            window.location.origin +
+            "\n\nError:\n" +
+            error.message;
+
+        }
+
+      } finally {
+
+        clearTimeout(timeout);
+
+        sendButton.disabled = false;
+
+        sendButton.textContent =
+          "Send Message ❤️";
+
+      }
+
+    }
+
+    sendButton.addEventListener("click", testAI);
+
+  </script>
+
+</body>
+</html>
