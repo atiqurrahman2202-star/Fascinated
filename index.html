@@ -826,6 +826,29 @@ function notify(text){
 
 }
 
+/* VOICE SPEAK (BANGLADESHI FEMALE) */
+
+function speak(text){
+ if(!("speechSynthesis" in window)) return;
+ try{
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "bn-BD";
+  utter.pitch = 1.18;
+  utter.rate = 0.98;
+  const voices = window.speechSynthesis.getVoices();
+  const bnVoice = voices.find(v => v.lang === "bn-BD" && v.name.toLowerCase().includes("female"))
+               || voices.find(v => v.lang === "bn-BD")
+               || voices.find(v => v.lang.startsWith("bn"));
+  if(bnVoice) utter.voice = bnVoice;
+  window.speechSynthesis.speak(utter);
+ }catch(e){}
+}
+
+if("speechSynthesis" in window){
+ window.speechSynthesis.getVoices();
+}
+
 /* ONLINE SIGNAL */
 
 function network(){
@@ -957,6 +980,7 @@ $("messageForm").addEventListener("submit", async e => {
    if(messages.length > 200) messages = messages.slice(-200);
    try{ localStorage.setItem(storageKey, JSON.stringify(messages)); }catch(err){}
    notify(reply);
+   speak(reply);
   }
  }catch(err){
   notify("Network error");
