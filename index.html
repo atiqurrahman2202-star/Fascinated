@@ -171,15 +171,43 @@ function notify(text){
  timer=setTimeout(()=>$("toast").classList.remove("show"),3000);
 }
 
+let cachedVoices=[];
+function loadVoices(){
+ if(!("speechSynthesis" in window)) return;
+ cachedVoices=window.speechSynthesis.getVoices();
+}
+if("speechSynthesis" in window){
+ loadVoices();
+ window.speechSynthesis.onvoiceschanged=loadVoices;
+}
+
+function pickVoice(){
+ const bn=cachedVoices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith("bn"));
+ return bn.find(v=>/female|woman|girl/i.test(v.name))
+     ||bn.find(v=>v.lang.toLowerCase()==="bn-bd")
+     ||bn[0]
+     ||null;
+}
+
 function speak(text){
  if(!("speechSynthesis" in window)) return;
  try{
   window.speechSynthesis.cancel();
   const utter=new SpeechSynthesisUtterance(text);
   utter.lang="bn-BD";
-  utter.pitch=1.18;
-  utter.rate=0.98;
-  const voices=window.speechSynthesis.getVoices();
+  utter.pitch=1.25;
+  utter.rate=0.95;
+  const voice=pickVoice();
+  if(voice){
+   utter.voice=voice;
+   utter.lang=voice.lang;
+  }else{
+   notify("Bengali voice not found on this device");
+  }
+  window.speechSynthesis.speak(utter);
+ }catch(e){}
+}
+
   const bnVoice=voices.find(v=>v.lang==="bn-BD"&&v.name.toLowerCase().includes("female"))
               ||voices.find(v=>v.lang==="bn-BD")
               ||voices.find(v=>v.lang.startsWith("bn"));
