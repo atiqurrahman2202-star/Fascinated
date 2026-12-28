@@ -1,842 +1,1339 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1, viewport-fit=cover">
-
-    <meta name="theme-color" content="#100d1c">
-
-    <title>Fascinated</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        :root {
-            --background: #100d1c;
-            --purple: #b18aff;
-            --pink: #ff91c8;
-            --text: #ffffff;
-            --muted: #a39bb7;
-            --green: #43ef9a;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #090711;
-            color: var(--text);
-            overflow: hidden;
-        }
-
-        button, input {
-            font: inherit;
-        }
-
-        button {
-            cursor: pointer;
-            border: none;
-            background: none;
-            color: inherit;
-        }
-
-        .app {
-            width: 100%;
-            max-width: 480px;
-
-            height: 100vh;
-            height: 100dvh;
-
-            margin: auto;
-
-            display: flex;
-            flex-direction: column;
-
-            background:
-                radial-gradient(
-                    ellipse at 50% 40%,
-                    #2b1c45 0%,
-                    #151022 48%,
-                    #100d1c 80%
-                );
-
-            overflow: hidden;
-        }
-
-        /* HEADER */
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-
-            padding: 22px 22px;
-            padding-top: calc(22px + env(safe-area-inset-top));
-
-            border-bottom: 1px solid #ffffff0d;
-
-            background: #15102288;
-            backdrop-filter: blur(20px);
-        }
-
-        .logo {
-            font-size: 26px;
-            font-weight: 700;
-            letter-spacing: -1px;
-
-            background: linear-gradient(
-                100deg,
-                #ffffff,
-                #c8a7ff,
-                #ff9dcb
-            );
-
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-        }
-
-        .online {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-
-            font-size: 13px;
-            color: var(--green);
-        }
-
-        .signal {
-            width: 9px;
-            height: 9px;
-
-            border-radius: 50%;
-            background: var(--green);
-
-            box-shadow: 0 0 12px #43ef9a;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                box-shadow: 0 0 0 0 #43ef9a66;
-            }
-
-            70% {
-                box-shadow: 0 0 0 7px #43ef9a00;
-            }
-        }
-
-        /* MIDDLE */
-
-        main {
-            flex: 1;
-            min-height: 0;
-
-            display: flex;
-            flex-direction: column;
-
-            position: relative;
-        }
-
-        .character-area {
-            flex: 1;
-            min-height: 0;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            position: relative;
-        }
-
-        .glow {
-            position: absolute;
-
-            width: 78%;
-            aspect-ratio: 1;
-
-            border-radius: 50%;
-
-            background: radial-gradient(
-                circle,
-                #ae72ff35,
-                #d279ff12,
-                transparent 70%
-            );
-
-            filter: blur(20px);
-        }
-
-        .character {
-            width: 83%;
-            max-width: 320px;
-            height: 95%;
-
-            position: relative;
-            z-index: 2;
-
-            animation: floating 5s ease-in-out infinite;
-        }
-
-        @keyframes floating {
-            0%, 100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-9px);
-            }
-        }
-
-        .star {
-            position: absolute;
-            color: #d9baff;
-            animation: sparkle 3s infinite;
-        }
-
-        .star1 {
-            top: 18%;
-            left: 15%;
-            font-size: 22px;
-        }
-
-        .star2 {
-            top: 33%;
-            right: 12%;
-            font-size: 16px;
-            animation-delay: 1s;
-        }
-
-        .star3 {
-            bottom: 20%;
-            left: 12%;
-            font-size: 13px;
-            animation-delay: 1.5s;
-        }
-
-        @keyframes sparkle {
-            0%, 100% {
-                opacity: .25;
-                transform: scale(.7);
-            }
-
-            50% {
-                opacity: 1;
-                transform: scale(1.1);
-            }
-        }
-
-        /* MESSAGE BOX */
-
-        .message-section {
-            padding: 12px 18px 23px;
-        }
-
-        .message-box {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-
-            padding: 7px 8px 7px 20px;
-
-            background: #ffffff0d;
-            border: 1px solid #ffffff20;
-
-            border-radius: 32px;
-
-            backdrop-filter: blur(20px);
-
-            transition: .3s;
-        }
-
-        .message-box:focus-within {
-            border-color: #b18aff88;
-            box-shadow: 0 0 20px #a66aff18;
-        }
-
-        .message-box input {
-            flex: 1;
-            min-width: 0;
-
-            background: transparent;
-            border: none;
-            outline: none;
-
-            color: white;
-            font-size: 16px;
-        }
-
-        .message-box input::placeholder {
-            color: #978eaa;
-        }
-
-        .send-button {
-            width: 44px;
-            height: 44px;
-
-            display: grid;
-            place-items: center;
-
-            border-radius: 50%;
-
-            background: linear-gradient(
-                135deg,
-                #a57aff,
-                #ee83be
-            );
-
-            box-shadow: 0 4px 18px #b875ff40;
-
-            transition: .2s;
-        }
-
-        .send-button:active {
-            transform: scale(.9);
-        }
-
-        .send-button svg {
-            width: 21px;
-            height: 21px;
-        }
-
-        /* FOOTER */
-
-        footer {
-            display: flex;
-            justify-content: space-around;
-
-            padding: 16px 8px;
-            padding-bottom: calc(16px + env(safe-area-inset-bottom));
-
-            border-top: 1px solid #ffffff10;
-
-            background: #171222aa;
-
-            backdrop-filter: blur(20px);
-        }
-
-        .nav-button {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 7px;
-
-            width: 33.33%;
-
-            font-size: 12px;
-            color: var(--muted);
-
-            transition: .25s;
-        }
-
-        .nav-button svg {
-            width: 24px;
-            height: 24px;
-
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 1.7;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .nav-button:active {
-            color: var(--purple);
-            transform: scale(.94);
-        }
-
-        /* NOTIFICATION */
-
-        .toast {
-            position: fixed;
-            bottom: 180px;
-            left: 50%;
-            transform: translateX(-50%);
-
-            width: max-content;
-            max-width: 85%;
-
-            background: #34274b;
-            border: 1px solid #ffffff20;
-            border-radius: 16px;
-
-            padding: 12px 20px;
-
-            color: white;
-            font-size: 13px;
-            text-align: center;
-
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity .3s;
-
-            z-index: 10;
-        }
-
-        .toast.show {
-            opacity: 1;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            * {
-                animation: none !important;
-                transition: none !important;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100d1c">
+<title>Fascinated</title>
+
+<style>
+*{
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+
+body{
+ background:#080610;
+ color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;
+}
+
+button,input{font:inherit}
+
+button{
+ background:none;
+ border:none;
+ color:inherit;
+ cursor:pointer;
+ touch-action:manipulation;
+}
+
+.app{
+ width:100%;
+ max-width:480px;
+ height:100vh;
+ height:100dvh;
+ margin:auto;
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+ background:radial-gradient(ellipse at 50% 38%,
+ #35204f,#191127 48%,#100d1c 85%);
+}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:21px;
+ padding-top:calc(21px + env(safe-area-inset-top));
+ border-bottom:1px solid #ffffff10;
+ background:#15102288;
+ flex-shrink:0;
+}
+
+.logo{
+ font-size:27px;
+ font-weight:bold;
+ letter-spacing:-1px;
+ background:linear-gradient(110deg,#fff,#c49aff,#ff9dce);
+ background-clip:text;
+ -webkit-background-clip:text;
+ color:transparent;
+}
+
+.online{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ color:#43ef9a;
+ font-size:13px;
+}
+
+.dot{
+ width:9px;
+ height:9px;
+ border-radius:50%;
+ background:currentColor;
+ animation:pulse 2s infinite;
+}
+
+.offline{color:#ff7799}
+
+@keyframes pulse{
+ 0%,100%{opacity:1;box-shadow:0 0 10px currentColor}
+ 50%{opacity:.5;box-shadow:0 0 3px currentColor}
+}
+
+main{
+ flex:1;
+ min-height:0;
+ display:flex;
+ flex-direction:column;
+}
+
+.stage{
+ flex:1;
+ min-height:0;
+ position:relative;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+}
+
+.glow{
+ position:absolute;
+ width:95%;
+ aspect-ratio:1;
+ border-radius:50%;
+ background:radial-gradient(circle,#b277ff44,transparent 70%);
+ filter:blur(20px);
+ pointer-events:none;
+}
+
+.stage.active .glow{
+ background:radial-gradient(circle,#43ef9a33,#9766ff20,transparent 70%);
+}
+
+#girl{
+ width:92%;
+ max-width:350px;
+ height:95%;
+ z-index:2;
+ border-radius:40px;
+}
+
+#girl svg{
+ width:100%;
+ height:100%;
+ animation:float 5s ease-in-out infinite;
+}
+
+.stage.active #girl svg{
+ filter:drop-shadow(0 0 15px #43ef9a35);
+}
+
+@keyframes float{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-9px)}
+}
+
+.eyes{
+ transform-origin:150px 145px;
+ animation:blink 5s infinite;
+}
+
+@keyframes blink{
+ 0%,92%,96%,100%{transform:scaleY(1)}
+ 94%{transform:scaleY(.06)}
+}
+
+.star{
+ position:absolute;
+ color:#e1c5ff;
+ animation:sparkle 3s infinite;
+ pointer-events:none;
+}
+
+@keyframes sparkle{
+ 0%,100%{opacity:.2;transform:scale(.7)}
+ 50%{opacity:1;transform:scale(1.2)}
+}
+
+#status{
+ display:none;
+ position:absolute;
+ top:12px;
+ left:50%;
+ transform:translateX(-50%);
+ align-items:center;
+ gap:9px;
+ padding:7px 9px 7px 14px;
+ background:#171222f5;
+ border:1px solid #43ef9a55;
+ border-radius:30px;
+ color:#43ef9a;
+ font-size:12px;
+ white-space:nowrap;
+ z-index:10;
+}
+
+#status.show{display:flex}
+
+#off{
+ background:#ff476622;
+ color:#ff839d;
+ border:1px solid #ff476655;
+ border-radius:20px;
+ padding:8px 13px;
+ font-weight:bold;
+}
+
+.wave{
+ display:flex;
+ gap:3px;
+ align-items:center;
+ height:20px;
+}
+
+.wave i{
+ width:3px;
+ height:4px;
+ background:#43ef9a;
+ border-radius:5px;
+ transition:height .08s;
+}
+
+#camera{
+ display:none;
+ position:absolute;
+ right:15px;
+ bottom:12px;
+ width:88px;
+ height:120px;
+ max-height:45%;
+ object-fit:cover;
+ border:1px solid #ffffff40;
+ border-radius:18px;
+ background:#171222;
+ transform:scaleX(-1);
+ box-shadow:0 5px 25px #00000060;
+ z-index:8;
+}
+
+#camera.show{display:block}
+
+.message{
+ padding:12px 18px 22px;
+ flex-shrink:0;
+}
+
+form{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:7px 8px 7px 20px;
+ border-radius:35px;
+ background:#ffffff0d;
+ border:1px solid #ffffff20;
+ transition:.3s;
+}
+
+form:focus-within{
+ border-color:#b18aff88;
+ box-shadow:0 0 20px #a66aff20;
+}
+
+input{
+ flex:1;
+ min-width:0;
+ outline:none;
+ border:none;
+ background:none;
+ color:white;
+ font-size:16px;
+}
+
+input::placeholder{color:#978eaa}
+
+.send{
+ width:44px;
+ height:44px;
+ display:grid;
+ place-items:center;
+ border-radius:50%;
+ background:linear-gradient(135deg,#a57aff,#ee83be);
+ box-shadow:0 4px 18px #b875ff40;
+}
+
+.send:active{transform:scale(.9)}
+
+footer{
+ display:flex;
+ padding:16px 8px;
+ padding-bottom:calc(16px + env(safe-area-inset-bottom));
+ background:#171222aa;
+ border-top:1px solid #ffffff10;
+ flex-shrink:0;
+}
+
+footer button{
+ width:33.33%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:7px;
+ color:#b3a9c5;
+ font-size:12px;
+}
+
+footer button:active{
+ color:#c49aff;
+ transform:scale(.94);
+}
+
+footer svg{
+ width:25px;
+ height:25px;
+ fill:none;
+ stroke:currentColor;
+ stroke-width:1.7;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+
+dialog{
+ width:calc(100% - 40px);
+ max-width:410px;
+ max-height:75dvh;
+ margin:auto;
+ padding:23px;
+ background:#21182f;
+ color:white;
+ border:1px solid #ffffff20;
+ border-radius:25px;
+ overflow:auto;
+}
+
+dialog::backdrop{
+ background:#00000099;
+ backdrop-filter:blur(10px);
+}
+
+.modal-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:20px;
+}
+
+.modal-head h2{
+ font-size:21px;
+ color:#d7baff;
+}
+
+#close{
+ font-size:28px;
+ color:#c5bad8;
+}
+
+#content{
+ font-size:15px;
+ line-height:1.7;
+ color:#d4cce2;
+ overflow-wrap:anywhere;
+}
+
+.item{
+ padding:12px;
+ background:#ffffff08;
+ border:1px solid #ffffff10;
+ border-radius:14px;
+ margin-bottom:10px;
+ white-space:pre-wrap;
+}
+
+.action{
+ display:block;
+ width:100%;
+ margin-top:13px;
+ border-radius:15px;
+ padding:13px;
+ background:#a875ff22;
+ color:#d7bbff;
+ border:1px solid #a875ff44;
+}
+
+.danger{
+ background:#ff476615;
+ color:#ff92a4;
+ border-color:#ff476640;
+}
+
+#deviceNotice{
+ color:#43ef9a;
+ margin-bottom:18px;
+ font-size:13px;
+}
+
+#toast{
+ position:absolute;
+ bottom:175px;
+ left:50%;
+ transform:translateX(-50%);
+ width:max-content;
+ max-width:87%;
+ padding:12px 18px;
+ background:#34274bf5;
+ border:1px solid #ffffff20;
+ border-radius:18px;
+ font-size:13px;
+ text-align:center;
+ opacity:0;
+ transition:.3s;
+ pointer-events:none;
+ overflow-wrap:anywhere;
+ z-index:20;
+}
+
+#toast.show{opacity:1}
+
+@media(max-height:550px){
+ header{padding:12px 20px}
+ .logo{font-size:22px}
+ footer{padding:10px 8px}
+ .message{padding:8px 15px 12px}
+ #camera{width:65px;height:85px}
+ #status{top:5px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 
 <body>
 
-    <div class="app">
+<div class="app">
 
-        <!-- HEADER -->
+<!-- HEADER -->
 
-        <header>
+<header>
+ <div class="logo">Fascinated</div>
 
-            <div class="logo">
-                Fascinated
-            </div>
+ <div class="online" id="online">
+  <span class="dot"></span>
+  <span id="network">Online</span>
+ </div>
+</header>
 
-            <div class="online">
-                <span class="signal"></span>
-                <span>Online</span>
-            </div>
+<!-- MIDDLE -->
 
-        </header>
+<main>
 
-        <!-- MIDDLE -->
+<div class="stage" id="stage">
 
-        <main>
+ <div class="glow"></div>
 
-            <div class="character-area">
-
-                <div class="glow"></div>
-
-                <span class="star star1">✦</span>
-                <span class="star star2">✧</span>
-                <span class="star star3">✦</span>
-
-                <!-- CHARACTER ILLUSTRATION -->
-
-                <svg class="character"
-                     viewBox="0 0 300 380"
-                     role="img"
-                     aria-label="Young woman illustration">
-
-                    <defs>
-
-                        <linearGradient id="hair"
-                                        x1="0" y1="0"
-                                        x2="1" y2="1">
-                            <stop offset="0%" stop-color="#36243e"/>
-                            <stop offset="50%" stop-color="#1b1429"/>
-                            <stop offset="100%" stop-color="#100b1b"/>
-                        </linearGradient>
-
-                        <linearGradient id="skin"
-                                        x1="0" y1="0"
-                                        x2="0.7" y2="1">
-                            <stop offset="0%" stop-color="#ffe4d5"/>
-                            <stop offset="100%" stop-color="#e9ad9e"/>
-                        </linearGradient>
-
-                        <linearGradient id="dress"
-                                        x1="0" y1="0"
-                                        x2="1" y2="1">
-                            <stop offset="0%" stop-color="#9c80c9"/>
-                            <stop offset="100%" stop-color="#493665"/>
-                        </linearGradient>
-
-                        <radialGradient id="blush">
-                            <stop stop-color="#f18092"
-                                  stop-opacity=".5"/>
-                            <stop offset="100%"
-                                  stop-color="#f18092"
-                                  stop-opacity="0"/>
-                        </radialGradient>
-
-                        <linearGradient id="fade"
-                                        x1="0" y1="0"
-                                        x2="0" y2="1">
-                            <stop offset="80%" stop-color="white"/>
-                            <stop offset="100%" stop-color="black"/>
-                        </linearGradient>
-
-                        <mask id="bottomFade">
-                            <rect width="300" height="380"
-                                  fill="url(#fade)"/>
-                        </mask>
-
-                    </defs>
-
-                    <!-- Background halo -->
-
-                    <circle cx="150" cy="165" r="126"
-                            fill="#bb8aff0b"
-                            stroke="#d6b1ff25"/>
-
-                    <circle cx="150" cy="165" r="115"
-                            fill="none"
-                            stroke="#d6b1ff12"/>
-
-                    <g mask="url(#bottomFade)">
-
-                        <!-- Long hair -->
-
-                        <path d="
-                            M 149 30
-                            C 65 24 42 91 46 162
-                            C 48 222 19 279 34 345
-                            L 270 345
-                            C 285 280 250 222 254 145
-                            C 259 78 224 26 149 30 Z"
-                            fill="url(#hair)"/>
-
-                        <!-- Neck -->
-
-                        <path d="
-                            M 123 206
-                            L 120 259
-                            Q 150 287 180 259
-                            L 177 206 Z"
-                            fill="url(#skin)"/>
-
-                        <!-- Clothes -->
-
-                        <path d="
-                            M 119 242
-                            Q 150 276 181 242
-                            C 205 250 255 256 271 307
-                            L 290 380
-                            L 10 380
-                            L 29 307
-                            C 45 256 95 250 119 242 Z"
-                            fill="url(#dress)"/>
-
-                        <path d="
-                            M 114 244
-                            Q 150 290 186 244"
-                            stroke="#d8b9ef"
-                            stroke-width="3"
-                            fill="none"/>
-
-                        <!-- Ears -->
-
-                        <ellipse cx="77" cy="156"
-                                 rx="12" ry="20"
-                                 fill="#e9ac9a"/>
-
-                        <ellipse cx="223" cy="156"
-                                 rx="12" ry="20"
-                                 fill="#e9ac9a"/>
-
-                        <!-- Face -->
-
-                        <path d="
-                            M 150 62
-                            C 94 62 69 102 77 155
-                            C 82 196 120 231 150 233
-                            C 180 231 218 196 223 155
-                            C 231 102 206 62 150 62 Z"
-                            fill="url(#skin)"/>
-
-                        <!-- Blush -->
-
-                        <ellipse cx="104" cy="174"
-                                 rx="24" ry="13"
-                                 fill="url(#blush)"/>
-
-                        <ellipse cx="196" cy="174"
-                                 rx="24" ry="13"
-                                 fill="url(#blush)"/>
-
-                        <!-- Eyebrows -->
-
-                        <path d="M94 125 Q112 114 132 124"
-                              stroke="#593842"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              fill="none"/>
-
-                        <path d="M168 124 Q188 114 206 125"
-                              stroke="#593842"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              fill="none"/>
-
-                        <!-- Eyes -->
-
-                        <path d="M94 146 Q113 131 133 146
-                                 Q113 161 94 146"
-                              fill="#fff8f4"/>
-
-                        <path d="M167 146 Q187 131 206 146
-                                 Q187 161 167 146"
-                              fill="#fff8f4"/>
-
-                        <circle cx="114" cy="145" r="8.5"
-                                fill="#684650"/>
-
-                        <circle cx="186" cy="145" r="8.5"
-                                fill="#684650"/>
-
-                        <circle cx="114" cy="145" r="5"
-                                fill="#261822"/>
-
-                        <circle cx="186" cy="145" r="5"
-                                fill="#261822"/>
-
-                        <circle cx="117" cy="142" r="2.5"
-                                fill="white"/>
+ <span class="star"
+ style="top:18%;left:14%;font-size:23px">✦</span>
 
-                        <circle cx="189" cy="142" r="2.5"
-                                fill="white"/>
+ <span class="star"
+ style="top:30%;right:12%;font-size:18px;animation-delay:1s">✧</span>
 
-                        <!-- Eyelashes -->
+ <span class="star"
+ style="bottom:20%;left:12%;animation-delay:1.5s">✦</span>
 
-                        <path d="M89 141 Q110 128 133 145"
-                              fill="none"
-                              stroke="#36222f"
-                              stroke-width="3"
-                              stroke-linecap="round"/>
+ <span class="star"
+ style="bottom:35%;right:18%;animation-delay:.5s">✧</span>
 
-                        <path d="M167 145 Q190 128 211 141"
-                              fill="none"
-                              stroke="#36222f"
-                              stroke-width="3"
-                              stroke-linecap="round"/>
-
-                        <!-- Nose -->
-
-                        <path d="M149 153 Q144 169 153 170"
-                              stroke="#cd887e"
-                              stroke-width="1.8"
-                              fill="none"
-                              stroke-linecap="round"/>
-
-                        <!-- Smile -->
+ <!-- MICROPHONE STATUS -->
 
-                        <path d="
-                            M132 189
-                            Q141 186 150 189
-                            Q159 186 168 189
-                            Q150 206 132 189"
-                            fill="#c96e79"/>
+ <div id="status" role="status">
 
-                        <path d="M134 189 Q150 195 166 189"
-                              fill="none"
-                              stroke="#993f56"
-                              stroke-width="1.2"/>
+  <span class="dot"></span>
 
-                        <!-- Front hair -->
+  <div class="wave" aria-hidden="true">
+   <i></i><i></i><i></i><i></i><i></i>
+  </div>
 
-                        <path d="
-                            M150 38
-                            C98 27 48 74 59 171
-                            Q64 205 84 222
-                            C65 144 92 89 150 65 Z"
-                            fill="url(#hair)"/>
+  <span id="deviceText">Mic & Camera ON</span>
 
-                        <path d="
-                            M145 38
-                            Q225 31 241 112
-                            Q248 177 218 217
-                            Q236 111 168 80
-                            Q147 69 145 38 Z"
-                            fill="url(#hair)"/>
+  <button id="off" type="button">OFF</button>
 
-                        <!-- Hair highlights -->
+ </div>
 
-                        <path d="M135 48 Q59 69 67 177"
-                              fill="none"
-                              stroke="#775987"
-                              stroke-width="2"
-                              opacity=".35"/>
+ <!-- CAMERA -->
 
-                        <path d="M170 49 Q238 72 232 170"
-                              fill="none"
-                              stroke="#775987"
-                              stroke-width="2"
-                              opacity=".35"/>
+ <video id="camera" autoplay muted playsinline></video>
 
-                        <!-- Earrings -->
+ <!-- GIRL -->
 
-                        <circle cx="74" cy="181" r="4"
-                                fill="#f2d5ff"/>
+ <button id="girl" type="button"
+ aria-label="Turn microphone and camera on or off"
+ aria-pressed="false">
 
-                        <circle cx="226" cy="181" r="4"
-                                fill="#f2d5ff"/>
+ <svg viewBox="0 0 300 380"
+ xmlns="http://www.w3.org/2000/svg"
+ aria-hidden="true">
 
-                        <!-- Necklace -->
+ <defs>
 
-                        <path d="M121 247 Q150 282 179 247"
-                              stroke="#f4d8a4"
-                              stroke-width="1.4"
-                              fill="none"/>
+ <linearGradient id="hair" x2="1" y2="1">
+  <stop stop-color="#48304e"/>
+  <stop offset=".5" stop-color="#21172e"/>
+  <stop offset="1" stop-color="#100b1b"/>
+ </linearGradient>
 
-                        <path d="M150 263 L156 270
-                                 L150 278 L144 270 Z"
-                              fill="#f8d8ff"/>
+ <linearGradient id="skin" x2=".7" y2="1">
+  <stop stop-color="#ffe7d9"/>
+  <stop offset="1" stop-color="#e9ad9e"/>
+ </linearGradient>
 
-                    </g>
+ <linearGradient id="dress" x2="1" y2="1">
+  <stop stop-color="#b59ae3"/>
+  <stop offset="1" stop-color="#493665"/>
+ </linearGradient>
 
-                </svg>
+ <radialGradient id="blush">
+  <stop stop-color="#f18092" stop-opacity=".5"/>
+  <stop offset="1" stop-color="#f18092" stop-opacity="0"/>
+ </radialGradient>
 
-            </div>
+ <linearGradient id="fade" x2="0" y2="1">
+  <stop offset=".8" stop-color="white"/>
+  <stop offset="1" stop-color="black"/>
+ </linearGradient>
 
-            <!-- MESSAGE BOX -->
+ <mask id="bottomFade">
+  <rect width="300" height="380" fill="url(#fade)"/>
+ </mask>
 
-            <div class="message-section">
+ </defs>
 
-                <form class="message-box" id="messageForm">
+ <!-- HALO -->
 
-                    <input
-                        type="text"
-                        id="messageInput"
-                        placeholder="Message..."
-                        aria-label="Message"
-                        autocomplete="off"
-                    >
+ <circle cx="150" cy="165" r="130"
+ fill="#bb8aff0b" stroke="#d6b1ff25"/>
 
-                    <button class="send-button"
-                            type="submit"
-                            aria-label="Send message">
+ <circle cx="150" cy="165" r="118"
+ fill="none" stroke="#d6b1ff15"/>
 
-                        <svg viewBox="0 0 24 24"
-                             fill="none"
-                             stroke="white"
-                             stroke-width="2"
-                             stroke-linecap="round"
-                             stroke-linejoin="round">
+ <g mask="url(#bottomFade)">
 
-                            <path d="M22 2L11 13"/>
-                            <path d="M22 2L15 22L11 13L2 9Z"/>
+ <!-- LONG HAIR -->
 
-                        </svg>
+ <path d="M149 30
+ C65 24 42 91 46 162
+ C48 222 19 279 34 345
+ L270 345
+ C285 280 250 222 254 145
+ C259 78 224 26 149 30Z"
+ fill="url(#hair)"/>
 
-                    </button>
+ <!-- NECK -->
 
-                </form>
+ <path d="M123 206L120 259Q150 287 180 259
+ L177 206Z" fill="url(#skin)"/>
 
-            </div>
+ <!-- DRESS -->
 
-        </main>
+ <path d="M119 242Q150 276 181 242
+ C205 250 255 256 271 307
+ L290 380L10 380L29 307
+ C45 256 95 250 119 242Z"
+ fill="url(#dress)"/>
 
-        <!-- FOOTER -->
+ <path d="M114 244Q150 290 186 244"
+ stroke="#d8b9ef" stroke-width="3" fill="none"/>
 
-        <footer>
+ <!-- EARS -->
 
-            <button class="nav-button"
-                    onclick="showToast('Memory')">
+ <ellipse cx="77" cy="156" rx="12" ry="20"
+ fill="#e9ac9a"/>
 
-                <svg viewBox="0 0 24 24">
+ <ellipse cx="223" cy="156" rx="12" ry="20"
+ fill="#e9ac9a"/>
 
-                    <path d="M20.84 4.61
-                             a5.5 5.5 0 0 0-7.78 0
-                             L12 5.67
-                             l-1.06-1.06
-                             a5.5 5.5 0 0 0-7.78 7.78
-                             L12 21.23
-                             l8.84-8.84
-                             a5.5 5.5 0 0 0 0-7.78Z"/>
+ <!-- FACE -->
 
-                </svg>
+ <path d="M150 62
+ C94 62 69 102 77 155
+ C82 196 120 231 150 233
+ C180 231 218 196 223 155
+ C231 102 206 62 150 62Z"
+ fill="url(#skin)"/>
 
-                <span>Memory</span>
+ <!-- BLUSH -->
 
-            </button>
+ <ellipse cx="104" cy="174" rx="24" ry="13"
+ fill="url(#blush)"/>
 
-            <button class="nav-button"
-                    onclick="showToast('Settings')">
+ <ellipse cx="196" cy="174" rx="24" ry="13"
+ fill="url(#blush)"/>
 
-                <svg viewBox="0 0 24 24">
+ <!-- EYEBROWS -->
 
-                    <circle cx="12" cy="12" r="3"/>
+ <g stroke="#593842" stroke-width="3"
+ stroke-linecap="round" fill="none">
 
-                    <path d="
-                        M12 2V5
-                        M12 19V22
-                        M2 12H5
-                        M19 12H22
-                        M4.9 4.9L7 7
-                        M17 17L19.1 19.1
-                        M4.9 19.1L7 17
-                        M17 7L19.1 4.9"/>
+ <path d="M94 125Q112 114 132 124"/>
+ <path d="M168 124Q188 114 206 125"/>
 
-                    <circle cx="12" cy="12" r="7"/>
+ </g>
 
-                </svg>
+ <!-- EYES -->
 
-                <span>Settings</span>
+ <g class="eyes">
 
-            </button>
+ <path d="M94 146Q113 131 133 146
+ Q113 161 94 146" fill="#fff8f4"/>
 
-            <button class="nav-button"
-                    onclick="showToast('Fascinated • Version 1.0')">
+ <path d="M167 146Q187 131 206 146
+ Q187 161 167 146" fill="#fff8f4"/>
 
-                <svg viewBox="0 0 24 24">
+ <circle cx="114" cy="145" r="8.5" fill="#684650"/>
+ <circle cx="186" cy="145" r="8.5" fill="#684650"/>
 
-                    <circle cx="12" cy="12" r="10"/>
+ <circle cx="114" cy="145" r="5" fill="#261822"/>
+ <circle cx="186" cy="145" r="5" fill="#261822"/>
 
-                    <path d="M12 11V17"/>
-                    <path d="M12 7H12.01"/>
+ <circle cx="117" cy="142" r="2.5" fill="white"/>
+ <circle cx="189" cy="142" r="2.5" fill="white"/>
 
-                </svg>
+ <path d="M89 141Q110 128 133 145"
+ fill="none" stroke="#36222f"
+ stroke-width="3" stroke-linecap="round"/>
 
-                <span>About</span>
+ <path d="M167 145Q190 128 211 141"
+ fill="none" stroke="#36222f"
+ stroke-width="3" stroke-linecap="round"/>
 
-            </button>
+ </g>
 
-        </footer>
+ <!-- NOSE -->
 
-    </div>
+ <path d="M149 153Q144 169 153 170"
+ stroke="#cd887e" stroke-width="1.8"
+ fill="none" stroke-linecap="round"/>
 
-    <div class="toast" id="toast" role="status"></div>
+ <!-- SMILE -->
 
-    <script>
+ <path d="M132 189Q141 186 150 189
+ Q159 186 168 189Q150 206 132 189"
+ fill="#c96e79"/>
 
-        const form = document.getElementById("messageForm");
-        const input = document.getElementById("messageInput");
-        const toast = document.getElementById("toast");
+ <path d="M134 189Q150 195 166 189"
+ fill="none" stroke="#993f56" stroke-width="1.2"/>
 
-        let toastTimer;
+ <!-- FRONT HAIR -->
 
-        function showToast(text) {
+ <path d="M150 38
+ C98 27 48 74 59 171
+ Q64 205 84 222
+ C65 144 92 89 150 65Z"
+ fill="url(#hair)"/>
 
-            toast.textContent = text;
-            toast.classList.add("show");
+ <path d="M145 38
+ Q225 31 241 112
+ Q248 177 218 217
+ Q236 111 168 80
+ Q147 69 145 38Z"
+ fill="url(#hair)"/>
 
-            clearTimeout(toastTimer);
+ <!-- HAIR HIGHLIGHTS -->
 
-            toastTimer = setTimeout(() => {
-                toast.classList.remove("show");
-            }, 2000);
+ <g fill="none" stroke="#9370ac"
+ stroke-width="1.8" opacity=".3">
 
-        }
+ <path d="M135 48Q59 69 67 177"/>
+ <path d="M170 49Q238 72 232 170"/>
+ <path d="M91 62Q36 153 56 255"/>
+ <path d="M210 65Q263 155 245 260"/>
 
-        form.addEventListener("submit", function(event) {
+ </g>
 
-            event.preventDefault();
+ <!-- EARRINGS -->
 
-            const message = input.value.trim();
+ <circle cx="74" cy="181" r="4" fill="#f2d5ff"/>
+ <circle cx="226" cy="181" r="4" fill="#f2d5ff"/>
 
-            if (!message) return;
+ <!-- NECKLACE -->
 
-            showToast("Message preview: " + message);
+ <path d="M121 247Q150 282 179 247"
+ stroke="#f4d8a4" stroke-width="1.4" fill="none"/>
 
-            input.value = "";
+ <path d="M150 263L156 270L150 278L144 270Z"
+ fill="#f8d8ff"/>
 
-        });
+ </g>
 
-    </script>
+ </svg>
+
+ </button>
+
+</div>
+
+<!-- MESSAGE BOX -->
+
+<div class="message">
+
+ <form id="messageForm">
+
+  <input id="messageInput"
+  placeholder="Message..."
+  aria-label="Message"
+  autocomplete="off"
+  maxlength="1000">
+
+  <button class="send" type="submit" aria-label="Send">
+
+   <svg width="21" height="21"
+   viewBox="0 0 24 24"
+   fill="none" stroke="white"
+   stroke-width="2"
+   stroke-linecap="round"
+   stroke-linejoin="round">
+
+   <path d="M22 2L11 13"/>
+   <path d="M22 2L15 22L11 13L2 9Z"/>
+
+   </svg>
+
+  </button>
+
+ </form>
+
+</div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+
+ <button id="memory">
+
+  <svg viewBox="0 0 24 24">
+   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0
+   L12 5.67l-1.06-1.06
+   a5.5 5.5 0 0 0-7.78 7.78
+   L12 21.23l8.84-8.84
+   a5.5 5.5 0 0 0 0-7.78Z"/>
+  </svg>
+
+  Memory
+
+ </button>
+
+ <button id="settings">
+
+  <svg viewBox="0 0 24 24">
+   <circle cx="12" cy="12" r="3"/>
+   <circle cx="12" cy="12" r="7"/>
+   <path d="M12 2V5M12 19V22M2 12H5
+   M19 12H22M4.9 4.9L7 7
+   M17 17L19.1 19.1
+   M4.9 19.1L7 17M17 7L19.1 4.9"/>
+  </svg>
+
+  Settings
+
+ </button>
+
+ <button id="about">
+
+  <svg viewBox="0 0 24 24">
+   <circle cx="12" cy="12" r="10"/>
+   <path d="M12 11V17M12 7H12.01"/>
+  </svg>
+
+  About
+
+ </button>
+
+</footer>
+
+<div id="toast" role="status"></div>
+
+<!-- POPUP PANEL -->
+
+<dialog id="modal" aria-labelledby="title">
+
+ <div class="modal-head">
+  <h2 id="title"></h2>
+  <button id="close" aria-label="Close">×</button>
+ </div>
+
+ <div id="deviceNotice"></div>
+
+ <div id="content"></div>
+
+</dialog>
+
+</div>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+let stream=null;
+let context=null;
+let analyser=null;
+let frame=null;
+let pending=false;
+let requestId=0;
+let timer;
+
+const bars=document.querySelectorAll(".wave i");
+
+const storageKey="fascinated_messages_v13";
+
+let messages=[];
+
+/* LOAD MEMORY */
+
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey)||"[]");
+
+ if(Array.isArray(saved)){
+  messages=saved.filter(m=>typeof m==="string").slice(-200);
+ }
+}catch(e){}
+
+/* NOTIFICATION */
+
+function notify(text){
+
+ $("toast").textContent=text;
+
+ $("toast").classList.add("show");
+
+ clearTimeout(timer);
+
+ timer=setTimeout(()=>{
+  $("toast").classList.remove("show");
+ },3000);
+
+}
+
+/* ONLINE SIGNAL */
+
+function network(){
+
+ $("network").textContent=navigator.onLine?"Online":"Offline";
+
+ $("online").classList.toggle("offline",!navigator.onLine);
+
+}
+
+window.addEventListener("online",network);
+window.addEventListener("offline",network);
+
+network();
+
+/* MICROPHONE WAVE */
+
+function startWave(){
+
+ if(!context||!stream)return;
+
+ try{
+
+  const source=context.createMediaStreamSource(stream);
+
+  analyser=context.createAnalyser();
+
+  analyser.fftSize=256;
+
+  analyser.smoothingTimeConstant=.7;
+
+  source.connect(analyser);
+
+  const data=new Uint8Array(analyser.frequencyBinCount);
+
+  function draw(){
+
+   if(!analyser||!stream)return;
+
+   analyser.getByteFrequencyData(data);
+
+   bars.forEach((bar,index)=>{
+
+    let total=0;
+
+    for(let i=index*6;i<index*6+6;i++){
+     total+=data[i];
+    }
+
+    bar.style.height=
+     Math.min(20,4+total/72)+"px";
+
+   });
+
+   frame=requestAnimationFrame(draw);
+
+  }
+
+  draw();
+
+ }catch(e){
+  console.warn("Voice meter unavailable");
+ }
+
+}
+
+function stopWave(){
+
+ if(frame!==null){
+  cancelAnimationFrame(frame);
+ }
+
+ frame=null;
+ analyser=null;
+
+ if(context){
+  context.close().catch(()=>{});
+  context=null;
+ }
+
+ bars.forEach(bar=>bar.style.height="4px");
+
+}
+
+/* DEVICE INDICATOR */
+
+function updateStatus(){
+
+ if(!stream)return;
+
+ const tracks=stream.getTracks();
+
+ if(tracks.some(t=>t.readyState==="ended")){
+  stopDevices(false);
+  notify("Device disconnected");
+  return;
+ }
+
+ $("deviceText").textContent=
+ tracks.some(t=>t.muted)
+ ?"Device paused"
+ :"Mic & Camera ON";
+
+ updateNotice();
+
+}
+
+/* START CAMERA AND MICROPHONE */
+
+async function startDevices(){
+
+ if(stream||pending)return;
+
+ if(!navigator.mediaDevices?.getUserMedia){
+
+  notify("Open the website using HTTPS");
+  return;
+
+ }
+
+ pending=true;
+
+ const id=++requestId;
+
+ try{
+
+  const AudioEngine=
+   window.AudioContext||window.webkitAudioContext;
+
+  if(AudioEngine){
+
+   try{
+    context=new AudioEngine();
+    context.resume().catch(()=>{});
+   }catch(e){}
+
+  }
+
+  notify("Allow microphone and camera access");
+
+  const media=await navigator.mediaDevices.getUserMedia({
+
+   audio:{
+    echoCancellation:true,
+    noiseSuppression:true,
+    autoGainControl:true
+   },
+
+   video:{
+    facingMode:{ideal:"user"},
+    width:{ideal:640},
+    height:{ideal:480},
+    frameRate:{ideal:24}
+   }
+
+  });
+
+  if(id!==requestId){
+
+   media.getTracks().forEach(track=>track.stop());
+
+   return;
+
+  }
+
+  stream=media;
+
+  $("camera").srcObject=stream;
+
+  $("camera").classList.add("show");
+
+  $("status").classList.add("show");
+
+  $("stage").classList.add("active");
+
+  $("girl").setAttribute("aria-pressed","true");
+
+  stream.getTracks().forEach(track=>{
+
+   ["ended","mute","unmute"].forEach(event=>{
+
+    track.addEventListener(event,()=>{
+
+     if(stream===media)updateStatus();
+
+    });
+
+   });
+
+  });
+
+  startWave();
+
+  updateStatus();
+
+  if(!stream)return;
+
+  $("camera").play().catch(()=>{
+
+   if(stream===media){
+    notify("Camera active. Preview unavailable.");
+   }
+
+  });
+
+  notify("Microphone & Camera ON");
+
+ }catch(error){
+
+  if(id!==requestId)return;
+
+  stopDevices(false);
+
+  const errors={
+
+   NotAllowedError:"Camera or microphone permission denied",
+
+   NotFoundError:"Camera or microphone not found",
+
+   NotReadableError:"Device may be in use by another app",
+
+   SecurityError:"Browser security restriction"
+
+  };
+
+  notify(errors[error.name]||"Unable to start devices");
+
+ }finally{
+
+  if(id===requestId)pending=false;
+
+ }
+
+}
+
+/* STOP CAMERA AND MICROPHONE */
+
+function stopDevices(show=true){
+
+ requestId++;
+
+ pending=false;
+
+ if(stream){
+
+  stream.getTracks().forEach(track=>track.stop());
+
+  stream=null;
+
+ }
+
+ stopWave();
+
+ $("camera").pause();
+
+ $("camera").srcObject=null;
+
+ $("camera").classList.remove("show");
+
+ $("status").classList.remove("show");
+
+ $("stage").classList.remove("active");
+
+ $("girl").setAttribute("aria-pressed","false");
+
+ updateNotice();
+
+ if(show)notify("Microphone & Camera OFF");
+
+}
+
+/* GIRL CLICK */
+
+$("girl").onclick=()=>{
+
+ if(stream||pending){
+
+  stopDevices();
+
+ }else{
+
+  startDevices();
+
+ }
+
+};
+
+/* OFF BUTTON */
+
+$("off").onclick=()=>stopDevices();
+
+/* PAGE EXIT */
+
+window.addEventListener("pagehide",()=>{
+
+ stopDevices(false);
+
+});
+
+/* MESSAGE SYSTEM */
+
+$("messageForm").onsubmit=event=>{
+
+ event.preventDefault();
+
+ const text=$("messageInput").value.trim();
+
+ if(!text)return;
+
+ messages.push(text);
+
+ messages=messages.slice(-200);
+
+ try{
+
+  localStorage.setItem(storageKey,JSON.stringify(messages));
+
+  notify("Saved to Memory");
+
+ }catch(e){
+
+  notify("Saved for this session only");
+
+ }
+
+ $("messageInput").value="";
+
+};
+
+/* POPUP SYSTEM */
+
+function openPanel(title){
+
+ $("title").textContent=title;
+
+ $("content").replaceChildren();
+
+ updateNotice();
+
+ if(!$("modal").open){
+
+  $("modal").showModal();
+
+ }
+
+}
+
+function action(text,callback,danger=false){
+
+ const button=document.createElement("button");
+
+ button.className="action"+(danger?" danger":"");
+
+ button.textContent=text;
+
+ button.onclick=callback;
+
+ $("content").appendChild(button);
+
+}
+
+function updateNotice(){
+
+ $("deviceNotice").replaceChildren();
+
+ if(!stream)return;
+
+ $("deviceNotice").textContent=$("deviceText").textContent;
+
+ const button=document.createElement("button");
+
+ button.className="action danger";
+
+ button.textContent="Turn Mic & Camera OFF";
+
+ button.onclick=()=>{
+
+  stopDevices(false);
+
+  if($("title").textContent==="Settings"){
+   showSettings();
+  }
+
+ };
+
+ $("deviceNotice").appendChild(button);
+
+}
+
+$("close").onclick=()=>{
+
+ $("modal").close();
+
+};
+
+/* MEMORY */
+
+function showMemory(){
+
+ openPanel("Memory");
+
+ if(!messages.length){
+
+  $("content").textContent="No messages yet.";
+
+  return;
+
+ }
+
+ [...messages].reverse().forEach(text=>{
+
+  const item=document.createElement("div");
+
+  item.className="item";
+
+  item.textContent=text;
+
+  $("content").appendChild(item);
+
+ });
+
+ action("Clear Memory",()=>{
+
+  if(!confirm("Delete all saved messages?"))return;
+
+  try{
+
+   localStorage.removeItem(storageKey);
+
+   messages=[];
+
+   showMemory();
+
+  }catch(e){
+
+   $("content").textContent="Unable to clear saved memory.";
+
+  }
+
+ },true);
+
+}
+
+$("memory").onclick=showMemory;
+
+/* SETTINGS */
+
+function showSettings(){
+
+ openPanel("Settings");
+
+ $("content").textContent=
+  "Microphone & Camera: "+(stream?"Enabled":"Disabled");
+
+ action(stream?"Turn OFF":"Turn ON",()=>{
+
+  $("modal").close();
+
+  if(stream||pending){
+   stopDevices();
+  }else{
+   startDevices();
+  }
+
+ },!!stream);
+
+ action("Manage Memory",showMemory);
+
+}
+
+$("settings").onclick=showSettings;
+
+/* ABOUT */
+
+$("about").onclick=()=>{
+
+ openPanel("About");
+
+ const lines=[
+
+  "Fascinated",
+
+  "Version 1.3",
+
+  "Interactive Companion Interface",
+
+  "Created by Joy",
+
+  "Messages are stored locally on this browser.",
+
+  "Camera and microphone are not recorded or uploaded.",
+
+  "AI connection is not configured yet."
+
+ ];
+
+ lines.forEach(text=>{
+
+  const p=document.createElement("p");
+
+  p.textContent=text;
+
+  p.style.marginBottom="10px";
+
+  $("content").appendChild(p);
+
+ });
+
+};
+
+</script>
 
 </body>
-
 </html>
