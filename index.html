@@ -783,6 +783,9 @@ dialog::backdrop{
 
 const $=id=>document.getElementById(id);
 
+const WORKER_URL = "https://fascinated-ai.atiqurrahman2202.workers.dev/";
+const WORKER_PASSWORD = "arJoy00994";
+
 let stream=null;
 let context=null;
 let analyser=null;
@@ -907,433 +910,148 @@ function stopWave(){
 
 }
 
-/* DEVICE INDICATOR */
+/* SEND MESSAGE TO AI */
 
-function updateStatus(){
+$("messageForm").addEventListener("submit", async e => {
+ e.preventDefault();
 
- if(!stream)return;
+ const input = $("messageInput");
+ const text = input.value.trim();
 
- const tracks=stream.getTracks();
+ if(!text || pending) return;
 
- if(tracks.some(t=>t.readyState==="ended")){
-  stopDevices(false);
-  notify("Device disconnected");
+ if(!navigator.onLine){
+  notify("You are offline");
   return;
  }
 
- $("deviceText").textContent=
- tracks.some(t=>t.muted)
- ?"Device paused"
- :"Mic & Camera ON";
+ pending = true;
+ input.value = "";
 
- updateNotice();
+ messages.push("You: " + text);
+ if(messages.length > 200) messages = messages.slice(-200);
+ try{ localStorage.setItem(storageKey, JSON.stringify(messages)); }catch(err){}
 
-}
-
-/* START CAMERA AND MICROPHONE */
-
-async function startDevices(){
-
- if(stream||pending)return;
-
- if(!navigator.mediaDevices?.getUserMedia){
-
-  notify("Open the website using HTTPS");
-  return;
-
- }
-
- pending=true;
-
- const id=++requestId;
+ notify("Thinking...");
 
  try{
-
-  const AudioEngine=
-   window.AudioContext||window.webkitAudioContext;
-
-  if(AudioEngine){
-
-   try{
-    context=new AudioEngine();
-    context.resume().catch(()=>{});
-   }catch(e){}
-
-  }
-
-  notify("Allow microphone and camera access");
-
-  const media=await navigator.mediaDevices.getUserMedia({
-
-   audio:{
-    echoCancellation:true,
-    noiseSuppression:true,
-    autoGainControl:true
+  const res = await fetch(WORKER_URL, {
+   method: "POST",
+   headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + WORKER_PASSWORD
    },
-
-   video:{
-    facingMode:{ideal:"user"},
-    width:{ideal:640},
-    height:{ideal:480},
-    frameRate:{ideal:24}
-   }
-
+   body: JSON.stringify({
+    message: text,
+    history: messages.slice(-10)
+   })
   });
 
-  if(id!==requestId){
+  const data = await res.json();
 
-   media.getTracks().forEach(track=>track.stop());
-
-   return;
-
+  if(!res.ok){
+   notify(data.error || "Connection error");
+  } else {
+   const reply = data.reply || data.response || "No response";
+   messages.push("AI: " + reply);
+   if(messages.length > 200) messages = messages.slice(-200);
+   try{ localStorage.setItem(storageKey, JSON.stringify(messages)); }catch(err){}
+   notify(reply);
   }
-
-  stream=media;
-
-  $("camera").srcObject=stream;
-
-  $("camera").classList.add("show");
-
-  $("status").classList.add("show");
-
-  $("stage").classList.add("active");
-
-  $("girl").setAttribute("aria-pressed","true");
-
-  stream.getTracks().forEach(track=>{
-
-   ["ended","mute","unmute"].forEach(event=>{
-
-    track.addEventListener(event,()=>{
-
-     if(stream===media)updateStatus();
-
-    });
-
-   });
-
-  });
-
-  startWave();
-
-  updateStatus();
-
-  if(!stream)return;
-
-  $("camera").play().catch(()=>{
-
-   if(stream===media){
-    notify("Camera active. Preview unavailable.");
-   }
-
-  });
-
-  notify("Microphone & Camera ON");
-
- }catch(error){
-
-  if(id!==requestId)return;
-
-  stopDevices(false);
-
-  const errors={
-
-   NotAllowedError:"Camera or microphone permission denied",
-
-   NotFoundError:"Camera or microphone not found",
-
-   NotReadableError:"Device may be in use by another app",
-
-   SecurityError:"Browser security restriction"
-
-  };
-
-  notify(errors[error.name]||"Unable to start devices");
-
+ }catch(err){
+  notify("Network error");
  }finally{
-
-  if(id===requestId)pending=false;
-
+  pending = false;
  }
-
-}
-
-/* STOP CAMERA AND MICROPHONE */
-
-function stopDevices(show=true){
-
- requestId++;
-
- pending=false;
-
- if(stream){
-
-  stream.getTracks().forEach(track=>track.stop());
-
-  stream=null;
-
- }
-
- stopWave();
-
- $("camera").pause();
-
- $("camera").srcObject=null;
-
- $("camera").classList.remove("show");
-
- $("status").classList.remove("show");
-
- $("stage").classList.remove("active");
-
- $("girl").setAttribute("aria-pressed","false");
-
- updateNotice();
-
- if(show)notify("Microphone & Camera OFF");
-
-}
-
-/* GIRL CLICK */
-
-$("girl").onclick=()=>{
-
- if(stream||pending){
-
-  stopDevices();
-
- }else{
-
-  startDevices();
-
- }
-
-};
-
-/* OFF BUTTON */
-
-$("off").onclick=()=>stopDevices();
-
-/* PAGE EXIT */
-
-window.addEventListener("pagehide",()=>{
-
- stopDevices(false);
-
 });
 
-/* MESSAGE SYSTEM */
+/* MODAL & BUTTONS */
 
-$("messageForm").onsubmit=event=>{
-
- event.preventDefault();
-
- const text=$("messageInput").value.trim();
-
- if(!text)return;
-
- messages.push(text);
-
- messages=messages.slice(-200);
-
- try{
-
-  localStorage.setItem(storageKey,JSON.stringify(messages));
-
-  notify("Saved to Memory");
-
- }catch(e){
-
-  notify("Saved for this session only");
-
+$("memory").addEventListener("click", () => {
+ $("title").textContent = "Memory";
+ $("deviceNotice").textContent = "";
+ const content = $("content");
+ content.innerHTML = "";
+ if(messages.length === 0){
+  content.textContent = "No messages yet.";
+ } else {
+  messages.slice().reverse().forEach(m => {
+   const div = document.createElement("div");
+   div.className = "item";
+   div.textContent = m;
+   content.appendChild(div);
+  });
+  const clearBtn = document.createElement("button");
+  clearBtn.className = "action danger";
+  clearBtn.textContent = "Clear Memory";
+  clearBtn.onclick = () => {
+   messages = [];
+   try{ localStorage.removeItem(storageKey); }catch(e){}
+   $("modal").close();
+   notify("Memory cleared");
+  };
+  content.appendChild(clearBtn);
  }
+ $("modal").showModal();
+});
 
- $("messageInput").value="";
+$("settings").addEventListener("click", () => {
+ $("title").textContent = "Settings";
+ $("deviceNotice").textContent = stream ? "Mic & Camera are ON" : "Mic & Camera are OFF";
+ $("content").innerHTML = "<div class='item'>App Version: 1.0<br>AI Backend: Connected</div>";
+ $("modal").showModal();
+});
 
-};
+$("about").addEventListener("click", () => {
+ $("title").textContent = "About";
+ $("deviceNotice").textContent = "";
+ $("content").innerHTML = "<div class='item'>Fascinated AI Companion<br>Powered by Gemini AI & Cloudflare Workers.</div>";
+ $("modal").showModal();
+});
 
-/* POPUP SYSTEM */
-
-function openPanel(title){
-
- $("title").textContent=title;
-
- $("content").replaceChildren();
-
- updateNotice();
-
- if(!$("modal").open){
-
-  $("modal").showModal();
-
- }
-
-}
-
-function action(text,callback,danger=false){
-
- const button=document.createElement("button");
-
- button.className="action"+(danger?" danger":"");
-
- button.textContent=text;
-
- button.onclick=callback;
-
- $("content").appendChild(button);
-
-}
-
-function updateNotice(){
-
- $("deviceNotice").replaceChildren();
-
- if(!stream)return;
-
- $("deviceNotice").textContent=$("deviceText").textContent;
-
- const button=document.createElement("button");
-
- button.className="action danger";
-
- button.textContent="Turn Mic & Camera OFF";
-
- button.onclick=()=>{
-
-  stopDevices(false);
-
-  if($("title").textContent==="Settings"){
-   showSettings();
-  }
-
- };
-
- $("deviceNotice").appendChild(button);
-
-}
-
-$("close").onclick=()=>{
-
+$("close").addEventListener("click", () => {
  $("modal").close();
+});
 
-};
+/* MICROPHONE & CAMERA TOGGLE */
 
-/* MEMORY */
-
-function showMemory(){
-
- openPanel("Memory");
-
- if(!messages.length){
-
-  $("content").textContent="No messages yet.";
-
-  return;
-
+async function startDevices(){
+ if(stream) return;
+ try{
+  stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: "user" } });
+  $("camera").srcObject = stream;
+  $("camera").classList.add("show");
+  $("status").classList.add("show");
+  $("stage").classList.add("active");
+  $("girl").setAttribute("aria-pressed", "true");
+  context = new (window.AudioContext || window.webkitAudioContext)();
+  startWave();
+ }catch(e){
+  notify("Mic/Camera permission denied");
  }
-
- [...messages].reverse().forEach(text=>{
-
-  const item=document.createElement("div");
-
-  item.className="item";
-
-  item.textContent=text;
-
-  $("content").appendChild(item);
-
- });
-
- action("Clear Memory",()=>{
-
-  if(!confirm("Delete all saved messages?"))return;
-
-  try{
-
-   localStorage.removeItem(storageKey);
-
-   messages=[];
-
-   showMemory();
-
-  }catch(e){
-
-   $("content").textContent="Unable to clear saved memory.";
-
-  }
-
- },true);
-
 }
 
-$("memory").onclick=showMemory;
-
-/* SETTINGS */
-
-function showSettings(){
-
- openPanel("Settings");
-
- $("content").textContent=
-  "Microphone & Camera: "+(stream?"Enabled":"Disabled");
-
- action(stream?"Turn OFF":"Turn ON",()=>{
-
-  $("modal").close();
-
-  if(stream||pending){
-   stopDevices();
-  }else{
-   startDevices();
-  }
-
- },!!stream);
-
- action("Manage Memory",showMemory);
-
+function stopDevices(){
+ if(!stream) return;
+ stream.getTracks().forEach(t => t.stop());
+ stream = null;
+ $("camera").srcObject = null;
+ $("camera").classList.remove("show");
+ $("status").classList.remove("show");
+ $("stage").classList.remove("active");
+ $("girl").setAttribute("aria-pressed", "false");
+ stopWave();
 }
 
-$("settings").onclick=showSettings;
+$("girl").addEventListener("click", () => {
+ if(stream) stopDevices();
+ else startDevices();
+});
 
-/* ABOUT */
-
-$("about").onclick=()=>{
-
- openPanel("About");
-
- const lines=[
-
-  "Fascinated",
-
-  "Version 1.3",
-
-  "Interactive Companion Interface",
-
-  "Created by Joy",
-
-  "Messages are stored locally on this browser.",
-
-  "Camera and microphone are not recorded or uploaded.",
-
-  "AI connection is not configured yet."
-
- ];
-
- lines.forEach(text=>{
-
-  const p=document.createElement("p");
-
-  p.textContent=text;
-
-  p.style.marginBottom="10px";
-
-  $("content").appendChild(p);
-
- });
-
-};
+$("off").addEventListener("click", () => {
+ stopDevices();
+});
 
 </script>
-
 </body>
 </html>
