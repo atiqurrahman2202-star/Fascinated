@@ -208,15 +208,6 @@ function speak(text){
  }catch(e){}
 }
 
-  const bnVoice=voices.find(v=>v.lang==="bn-BD"&&v.name.toLowerCase().includes("female"))
-              ||voices.find(v=>v.lang==="bn-BD")
-              ||voices.find(v=>v.lang.startsWith("bn"));
-  if(bnVoice) utter.voice=bnVoice;
-  window.speechSynthesis.speak(utter);
- }catch(e){}
-}
-if("speechSynthesis" in window) window.speechSynthesis.getVoices();
-
 function network(){
  $("network").textContent=navigator.onLine?"Online":"Offline";
  $("online").classList.toggle("offline",!navigator.onLine);
@@ -269,9 +260,10 @@ async function sendMessage(text){
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+WORKER_PASSWORD},
    body:JSON.stringify({message:text,history:messages.slice(-10)})
   });
-  const data=await res.json();
+  let data={};
+  try{data=await res.json();}catch(parseErr){data={};}
   if(!res.ok){
-   notify(data.error||"Connection error");
+   notify(data.error||("Server error "+res.status));
   }else{
    const reply=data.reply||data.response||"No response";
    messages.push("AI: "+reply);
