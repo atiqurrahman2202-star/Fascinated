@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
 
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#100d1c">
 
     <title>Fascinated</title>
 
@@ -15,33 +16,827 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        html, body {
-            width: 100%;
-            height: 100%;
-            background: #ffffff;
+        :root {
+            --background: #100d1c;
+            --purple: #b18aff;
+            --pink: #ff91c8;
+            --text: #ffffff;
+            --muted: #a39bb7;
+            --green: #43ef9a;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #090711;
+            color: var(--text);
             overflow: hidden;
         }
 
-        .interface {
-            position: relative;
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        .app {
             width: 100%;
+            max-width: 480px;
+
             height: 100vh;
             height: 100dvh;
-            background: #ffffff;
+
+            margin: auto;
+
+            display: flex;
+            flex-direction: column;
+
+            background:
+                radial-gradient(
+                    ellipse at 50% 40%,
+                    #2b1c45 0%,
+                    #151022 48%,
+                    #100d1c 80%
+                );
+
             overflow: hidden;
+        }
+
+        /* HEADER */
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            padding: 22px 22px;
+            padding-top: calc(22px + env(safe-area-inset-top));
+
+            border-bottom: 1px solid #ffffff0d;
+
+            background: #15102288;
+            backdrop-filter: blur(20px);
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -1px;
+
+            background: linear-gradient(
+                100deg,
+                #ffffff,
+                #c8a7ff,
+                #ff9dcb
+            );
+
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .online {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            font-size: 13px;
+            color: var(--green);
+        }
+
+        .signal {
+            width: 9px;
+            height: 9px;
+
+            border-radius: 50%;
+            background: var(--green);
+
+            box-shadow: 0 0 12px #43ef9a;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 #43ef9a66;
+            }
+
+            70% {
+                box-shadow: 0 0 0 7px #43ef9a00;
+            }
+        }
+
+        /* MIDDLE */
+
+        main {
+            flex: 1;
+            min-height: 0;
+
+            display: flex;
+            flex-direction: column;
+
+            position: relative;
+        }
+
+        .character-area {
+            flex: 1;
+            min-height: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            position: relative;
+        }
+
+        .glow {
+            position: absolute;
+
+            width: 78%;
+            aspect-ratio: 1;
+
+            border-radius: 50%;
+
+            background: radial-gradient(
+                circle,
+                #ae72ff35,
+                #d279ff12,
+                transparent 70%
+            );
+
+            filter: blur(20px);
+        }
+
+        .character {
+            width: 83%;
+            max-width: 320px;
+            height: 95%;
+
+            position: relative;
+            z-index: 2;
+
+            animation: floating 5s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-9px);
+            }
+        }
+
+        .star {
+            position: absolute;
+            color: #d9baff;
+            animation: sparkle 3s infinite;
+        }
+
+        .star1 {
+            top: 18%;
+            left: 15%;
+            font-size: 22px;
+        }
+
+        .star2 {
+            top: 33%;
+            right: 12%;
+            font-size: 16px;
+            animation-delay: 1s;
+        }
+
+        .star3 {
+            bottom: 20%;
+            left: 12%;
+            font-size: 13px;
+            animation-delay: 1.5s;
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                opacity: .25;
+                transform: scale(.7);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+        }
+
+        /* MESSAGE BOX */
+
+        .message-section {
+            padding: 12px 18px 23px;
+        }
+
+        .message-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            padding: 7px 8px 7px 20px;
+
+            background: #ffffff0d;
+            border: 1px solid #ffffff20;
+
+            border-radius: 32px;
+
+            backdrop-filter: blur(20px);
+
+            transition: .3s;
+        }
+
+        .message-box:focus-within {
+            border-color: #b18aff88;
+            box-shadow: 0 0 20px #a66aff18;
+        }
+
+        .message-box input {
+            flex: 1;
+            min-width: 0;
+
+            background: transparent;
+            border: none;
+            outline: none;
+
+            color: white;
+            font-size: 16px;
+        }
+
+        .message-box input::placeholder {
+            color: #978eaa;
+        }
+
+        .send-button {
+            width: 44px;
+            height: 44px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 50%;
+
+            background: linear-gradient(
+                135deg,
+                #a57aff,
+                #ee83be
+            );
+
+            box-shadow: 0 4px 18px #b875ff40;
+
+            transition: .2s;
+        }
+
+        .send-button:active {
+            transform: scale(.9);
+        }
+
+        .send-button svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            display: flex;
+            justify-content: space-around;
+
+            padding: 16px 8px;
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+
+            border-top: 1px solid #ffffff10;
+
+            background: #171222aa;
+
+            backdrop-filter: blur(20px);
+        }
+
+        .nav-button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+
+            width: 33.33%;
+
+            font-size: 12px;
+            color: var(--muted);
+
+            transition: .25s;
+        }
+
+        .nav-button svg {
+            width: 24px;
+            height: 24px;
+
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .nav-button:active {
+            color: var(--purple);
+            transform: scale(.94);
+        }
+
+        /* NOTIFICATION */
+
+        .toast {
+            position: fixed;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+
+            width: max-content;
+            max-width: 85%;
+
+            background: #34274b;
+            border: 1px solid #ffffff20;
+            border-radius: 16px;
+
+            padding: 12px 20px;
+
+            color: white;
+            font-size: 13px;
+            text-align: center;
+
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s;
+
+            z-index: 10;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <main class="interface">
+    <div class="app">
 
-        <!-- Future elements will go here -->
+        <!-- HEADER -->
 
-    </main>
+        <header>
+
+            <div class="logo">
+                Fascinated
+            </div>
+
+            <div class="online">
+                <span class="signal"></span>
+                <span>Online</span>
+            </div>
+
+        </header>
+
+        <!-- MIDDLE -->
+
+        <main>
+
+            <div class="character-area">
+
+                <div class="glow"></div>
+
+                <span class="star star1">✦</span>
+                <span class="star star2">✧</span>
+                <span class="star star3">✦</span>
+
+                <!-- CHARACTER ILLUSTRATION -->
+
+                <svg class="character"
+                     viewBox="0 0 300 380"
+                     role="img"
+                     aria-label="Young woman illustration">
+
+                    <defs>
+
+                        <linearGradient id="hair"
+                                        x1="0" y1="0"
+                                        x2="1" y2="1">
+                            <stop offset="0%" stop-color="#36243e"/>
+                            <stop offset="50%" stop-color="#1b1429"/>
+                            <stop offset="100%" stop-color="#100b1b"/>
+                        </linearGradient>
+
+                        <linearGradient id="skin"
+                                        x1="0" y1="0"
+                                        x2="0.7" y2="1">
+                            <stop offset="0%" stop-color="#ffe4d5"/>
+                            <stop offset="100%" stop-color="#e9ad9e"/>
+                        </linearGradient>
+
+                        <linearGradient id="dress"
+                                        x1="0" y1="0"
+                                        x2="1" y2="1">
+                            <stop offset="0%" stop-color="#9c80c9"/>
+                            <stop offset="100%" stop-color="#493665"/>
+                        </linearGradient>
+
+                        <radialGradient id="blush">
+                            <stop stop-color="#f18092"
+                                  stop-opacity=".5"/>
+                            <stop offset="100%"
+                                  stop-color="#f18092"
+                                  stop-opacity="0"/>
+                        </radialGradient>
+
+                        <linearGradient id="fade"
+                                        x1="0" y1="0"
+                                        x2="0" y2="1">
+                            <stop offset="80%" stop-color="white"/>
+                            <stop offset="100%" stop-color="black"/>
+                        </linearGradient>
+
+                        <mask id="bottomFade">
+                            <rect width="300" height="380"
+                                  fill="url(#fade)"/>
+                        </mask>
+
+                    </defs>
+
+                    <!-- Background halo -->
+
+                    <circle cx="150" cy="165" r="126"
+                            fill="#bb8aff0b"
+                            stroke="#d6b1ff25"/>
+
+                    <circle cx="150" cy="165" r="115"
+                            fill="none"
+                            stroke="#d6b1ff12"/>
+
+                    <g mask="url(#bottomFade)">
+
+                        <!-- Long hair -->
+
+                        <path d="
+                            M 149 30
+                            C 65 24 42 91 46 162
+                            C 48 222 19 279 34 345
+                            L 270 345
+                            C 285 280 250 222 254 145
+                            C 259 78 224 26 149 30 Z"
+                            fill="url(#hair)"/>
+
+                        <!-- Neck -->
+
+                        <path d="
+                            M 123 206
+                            L 120 259
+                            Q 150 287 180 259
+                            L 177 206 Z"
+                            fill="url(#skin)"/>
+
+                        <!-- Clothes -->
+
+                        <path d="
+                            M 119 242
+                            Q 150 276 181 242
+                            C 205 250 255 256 271 307
+                            L 290 380
+                            L 10 380
+                            L 29 307
+                            C 45 256 95 250 119 242 Z"
+                            fill="url(#dress)"/>
+
+                        <path d="
+                            M 114 244
+                            Q 150 290 186 244"
+                            stroke="#d8b9ef"
+                            stroke-width="3"
+                            fill="none"/>
+
+                        <!-- Ears -->
+
+                        <ellipse cx="77" cy="156"
+                                 rx="12" ry="20"
+                                 fill="#e9ac9a"/>
+
+                        <ellipse cx="223" cy="156"
+                                 rx="12" ry="20"
+                                 fill="#e9ac9a"/>
+
+                        <!-- Face -->
+
+                        <path d="
+                            M 150 62
+                            C 94 62 69 102 77 155
+                            C 82 196 120 231 150 233
+                            C 180 231 218 196 223 155
+                            C 231 102 206 62 150 62 Z"
+                            fill="url(#skin)"/>
+
+                        <!-- Blush -->
+
+                        <ellipse cx="104" cy="174"
+                                 rx="24" ry="13"
+                                 fill="url(#blush)"/>
+
+                        <ellipse cx="196" cy="174"
+                                 rx="24" ry="13"
+                                 fill="url(#blush)"/>
+
+                        <!-- Eyebrows -->
+
+                        <path d="M94 125 Q112 114 132 124"
+                              stroke="#593842"
+                              stroke-width="3"
+                              stroke-linecap="round"
+                              fill="none"/>
+
+                        <path d="M168 124 Q188 114 206 125"
+                              stroke="#593842"
+                              stroke-width="3"
+                              stroke-linecap="round"
+                              fill="none"/>
+
+                        <!-- Eyes -->
+
+                        <path d="M94 146 Q113 131 133 146
+                                 Q113 161 94 146"
+                              fill="#fff8f4"/>
+
+                        <path d="M167 146 Q187 131 206 146
+                                 Q187 161 167 146"
+                              fill="#fff8f4"/>
+
+                        <circle cx="114" cy="145" r="8.5"
+                                fill="#684650"/>
+
+                        <circle cx="186" cy="145" r="8.5"
+                                fill="#684650"/>
+
+                        <circle cx="114" cy="145" r="5"
+                                fill="#261822"/>
+
+                        <circle cx="186" cy="145" r="5"
+                                fill="#261822"/>
+
+                        <circle cx="117" cy="142" r="2.5"
+                                fill="white"/>
+
+                        <circle cx="189" cy="142" r="2.5"
+                                fill="white"/>
+
+                        <!-- Eyelashes -->
+
+                        <path d="M89 141 Q110 128 133 145"
+                              fill="none"
+                              stroke="#36222f"
+                              stroke-width="3"
+                              stroke-linecap="round"/>
+
+                        <path d="M167 145 Q190 128 211 141"
+                              fill="none"
+                              stroke="#36222f"
+                              stroke-width="3"
+                              stroke-linecap="round"/>
+
+                        <!-- Nose -->
+
+                        <path d="M149 153 Q144 169 153 170"
+                              stroke="#cd887e"
+                              stroke-width="1.8"
+                              fill="none"
+                              stroke-linecap="round"/>
+
+                        <!-- Smile -->
+
+                        <path d="
+                            M132 189
+                            Q141 186 150 189
+                            Q159 186 168 189
+                            Q150 206 132 189"
+                            fill="#c96e79"/>
+
+                        <path d="M134 189 Q150 195 166 189"
+                              fill="none"
+                              stroke="#993f56"
+                              stroke-width="1.2"/>
+
+                        <!-- Front hair -->
+
+                        <path d="
+                            M150 38
+                            C98 27 48 74 59 171
+                            Q64 205 84 222
+                            C65 144 92 89 150 65 Z"
+                            fill="url(#hair)"/>
+
+                        <path d="
+                            M145 38
+                            Q225 31 241 112
+                            Q248 177 218 217
+                            Q236 111 168 80
+                            Q147 69 145 38 Z"
+                            fill="url(#hair)"/>
+
+                        <!-- Hair highlights -->
+
+                        <path d="M135 48 Q59 69 67 177"
+                              fill="none"
+                              stroke="#775987"
+                              stroke-width="2"
+                              opacity=".35"/>
+
+                        <path d="M170 49 Q238 72 232 170"
+                              fill="none"
+                              stroke="#775987"
+                              stroke-width="2"
+                              opacity=".35"/>
+
+                        <!-- Earrings -->
+
+                        <circle cx="74" cy="181" r="4"
+                                fill="#f2d5ff"/>
+
+                        <circle cx="226" cy="181" r="4"
+                                fill="#f2d5ff"/>
+
+                        <!-- Necklace -->
+
+                        <path d="M121 247 Q150 282 179 247"
+                              stroke="#f4d8a4"
+                              stroke-width="1.4"
+                              fill="none"/>
+
+                        <path d="M150 263 L156 270
+                                 L150 278 L144 270 Z"
+                              fill="#f8d8ff"/>
+
+                    </g>
+
+                </svg>
+
+            </div>
+
+            <!-- MESSAGE BOX -->
+
+            <div class="message-section">
+
+                <form class="message-box" id="messageForm">
+
+                    <input
+                        type="text"
+                        id="messageInput"
+                        placeholder="Message..."
+                        aria-label="Message"
+                        autocomplete="off"
+                    >
+
+                    <button class="send-button"
+                            type="submit"
+                            aria-label="Send message">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="white"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <path d="M22 2L11 13"/>
+                            <path d="M22 2L15 22L11 13L2 9Z"/>
+
+                        </svg>
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </main>
+
+        <!-- FOOTER -->
+
+        <footer>
+
+            <button class="nav-button"
+                    onclick="showToast('Memory')">
+
+                <svg viewBox="0 0 24 24">
+
+                    <path d="M20.84 4.61
+                             a5.5 5.5 0 0 0-7.78 0
+                             L12 5.67
+                             l-1.06-1.06
+                             a5.5 5.5 0 0 0-7.78 7.78
+                             L12 21.23
+                             l8.84-8.84
+                             a5.5 5.5 0 0 0 0-7.78Z"/>
+
+                </svg>
+
+                <span>Memory</span>
+
+            </button>
+
+            <button class="nav-button"
+                    onclick="showToast('Settings')">
+
+                <svg viewBox="0 0 24 24">
+
+                    <circle cx="12" cy="12" r="3"/>
+
+                    <path d="
+                        M12 2V5
+                        M12 19V22
+                        M2 12H5
+                        M19 12H22
+                        M4.9 4.9L7 7
+                        M17 17L19.1 19.1
+                        M4.9 19.1L7 17
+                        M17 7L19.1 4.9"/>
+
+                    <circle cx="12" cy="12" r="7"/>
+
+                </svg>
+
+                <span>Settings</span>
+
+            </button>
+
+            <button class="nav-button"
+                    onclick="showToast('Fascinated • Version 1.0')">
+
+                <svg viewBox="0 0 24 24">
+
+                    <circle cx="12" cy="12" r="10"/>
+
+                    <path d="M12 11V17"/>
+                    <path d="M12 7H12.01"/>
+
+                </svg>
+
+                <span>About</span>
+
+            </button>
+
+        </footer>
+
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+
+        const form = document.getElementById("messageForm");
+        const input = document.getElementById("messageInput");
+        const toast = document.getElementById("toast");
+
+        let toastTimer;
+
+        function showToast(text) {
+
+            toast.textContent = text;
+            toast.classList.add("show");
+
+            clearTimeout(toastTimer);
+
+            toastTimer = setTimeout(() => {
+                toast.classList.remove("show");
+            }, 2000);
+
+        }
+
+        form.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            showToast("Message preview: " + message);
+
+            input.value = "";
+
+        });
+
+    </script>
 
 </body>
+
 </html>
