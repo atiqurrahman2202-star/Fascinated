@@ -1,14 +1,19 @@
 <!DOCTYPE html>
 <html lang="bn">
+
 <head>
+
   <meta charset="UTF-8">
 
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
   <title>Fascinated AI Test</title>
 
   <style>
+
     * {
       box-sizing: border-box;
     }
@@ -55,7 +60,8 @@
       margin-bottom: 8px;
     }
 
-    input, textarea {
+    input,
+    textarea {
       width: 100%;
       padding: 15px;
       border-radius: 14px;
@@ -68,7 +74,8 @@
       margin-bottom: 18px;
     }
 
-    input:focus, textarea:focus {
+    input:focus,
+    textarea:focus {
       border-color: #ff8cca;
     }
 
@@ -92,6 +99,7 @@
       font-size: 17px;
       font-weight: bold;
       cursor: pointer;
+      transition: opacity 0.2s;
     }
 
     button:disabled {
@@ -104,6 +112,8 @@
       margin-top: 20px;
       font-size: 14px;
       color: #c7c7da;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
     }
 
     #response {
@@ -125,7 +135,9 @@
       text-align: center;
       margin-top: 20px;
     }
+
   </style>
+
 </head>
 
 <body>
@@ -135,7 +147,7 @@
     <h1>🌸 Fascinated AI</h1>
 
     <div class="subtitle">
-      Version 2.0 • AI Connection Test
+      Version 2.1 • AI Connection Test
     </div>
 
     <label for="password">
@@ -147,6 +159,8 @@
       id="password"
       placeholder="তোমার APP_PASSWORD লিখো"
       autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
     >
 
     <label for="message">
@@ -155,17 +169,25 @@
 
     <textarea id="message">হ্যালো Fascinated! তুমি কেমন আছো? তুমি কি আমাকে চেনো? তোমার নিজের সম্পর্কে একটু বলো।</textarea>
 
-    <button id="sendButton" type="button">
+    <button
+      id="sendButton"
+      type="button"
+    >
       Send Message ❤️
     </button>
 
-    <div id="status" role="status">
+    <div
+      id="status"
+      role="status"
+      aria-live="polite"
+    >
       🟡 পরীক্ষার জন্য প্রস্তুত
     </div>
 
-    <div id="response" aria-live="polite">
-      Fascinated-এর উত্তর এখানে দেখা যাবে।
-    </div>
+    <div
+      id="response"
+      aria-live="polite"
+    >Fascinated-এর উত্তর এখানে দেখা যাবে।</div>
 
     <div class="footer">
       Fascinated AI • Powered by Gemini
@@ -174,8 +196,23 @@
   </div>
 
   <script>
+
+    // ==========================================
+    // Fascinated AI Connection Test
+    // Version 2.1
+    // ==========================================
+
     const WORKER_URL =
       "https://fascinated-ai.atiqurrahman2202.workers.dev/";
+
+    const EXPECTED_ORIGIN =
+      "https://atiqurrahman2202-star.github.io";
+
+    const REQUEST_TIMEOUT = 60000;
+
+    // ==========================================
+    // HTML Elements
+    // ==========================================
 
     const passwordInput =
       document.getElementById("password");
@@ -192,105 +229,588 @@
     const responseBox =
       document.getElementById("response");
 
+    // ==========================================
+    // Status Message
+    // ==========================================
+
+    function setStatus(message, color) {
+
+      statusBox.textContent = message;
+
+      statusBox.style.color =
+        color || "#c7c7da";
+
+    }
+
+    // ==========================================
+    // Origin Information
+    // ==========================================
+
+    function getOriginInfo() {
+
+      const currentOrigin =
+        window.location.origin;
+
+      const matched =
+        currentOrigin === EXPECTED_ORIGIN;
+
+      return (
+
+        "Current Origin:\n" +
+        currentOrigin +
+
+        "\n\nExpected Origin:\n" +
+        EXPECTED_ORIGIN +
+
+        "\n\nOrigin Check: " +
+        (matched ? "✅ Matched" : "❌ Not Matched")
+
+      );
+
+    }
+
+    // ==========================================
+    // HTTP Error Messages
+    // ==========================================
+
+    function getHttpError(status) {
+
+      switch (status) {
+
+        case 400:
+          return (
+            "Request সঠিক নয়। মেসেজ পরীক্ষা করো।"
+          );
+
+        case 401:
+          return (
+            "অনুমতি পাওয়া যায়নি। APP_PASSWORD যাচাই করো।"
+          );
+
+        case 403:
+          return (
+            "Access Denied। Origin অথবা অনুমতি পরীক্ষা করো।"
+          );
+
+        case 404:
+          return (
+            "Worker endpoint পাওয়া যায়নি।"
+          );
+
+        case 405:
+          return (
+            "Request Method অনুমোদিত নয়।"
+          );
+
+        case 408:
+          return (
+            "Request Timeout হয়েছে।"
+          );
+
+        case 413:
+          return (
+            "মেসেজের আকার অনেক বড়।"
+          );
+
+        case 429:
+          return (
+            "Request Limit অতিক্রম করেছে। কিছুক্ষণ পর চেষ্টা করো।"
+          );
+
+        case 500:
+          return (
+            "Worker-এর অভ্যন্তরীণ সমস্যা হয়েছে।"
+          );
+
+        case 502:
+          return (
+            "Worker অথবা Gemini API থেকে সঠিক উত্তর পাওয়া যায়নি।"
+          );
+
+        case 503:
+          return (
+            "Server বর্তমানে উপলব্ধ নয়।"
+          );
+
+        case 504:
+          return (
+            "Server থেকে উত্তর পেতে বেশি সময় লাগছে।"
+          );
+
+        default:
+          return (
+            "অজানা Server সমস্যা হয়েছে।"
+          );
+
+      }
+
+    }
+
+    // ==========================================
+    // Main AI Connection Function
+    // ==========================================
+
     async function testAI() {
 
-      const password = passwordInput.value;
-      const message = messageInput.value.trim();
-
-      if (!password) {
-        statusBox.textContent =
-          "⚠️ প্রথমে পাসওয়ার্ড লিখো।";
+      if (sendButton.disabled) {
         return;
       }
+
+      const password = passwordInput.value;
+
+      const message =
+        messageInput.value.trim();
+
+      // Password validation
+
+      if (!password.trim()) {
+
+        setStatus(
+          "⚠️ প্রথমে পাসওয়ার্ড লিখো।",
+          "#facc15"
+        );
+
+        passwordInput.focus();
+
+        return;
+
+      }
+
+      // Message validation
 
       if (!message) {
-        statusBox.textContent =
-          "⚠️ একটি মেসেজ লিখো।";
+
+        setStatus(
+          "⚠️ একটি মেসেজ লিখো।",
+          "#facc15"
+        );
+
+        messageInput.focus();
+
         return;
+
       }
+
+      // Bearer header validation
+
+      if (!/^[\x20-\x7E]+$/.test(password)) {
+
+        setStatus(
+          "🔴 Password Format Error",
+          "#ff7070"
+        );
+
+        responseBox.textContent =
+
+          "পাসওয়ার্ডে অসমর্থিত অক্ষর রয়েছে।\n\n" +
+
+          "বর্তমান Bearer Authentication-এর জন্য " +
+          "ইংরেজি অক্ষর, সংখ্যা এবং সাধারণ " +
+          "ASCII বিশেষ চিহ্ন ব্যবহার করো।\n\n" +
+
+          "Cloudflare-এর APP_PASSWORD এবং " +
+          "এখানে দেওয়া পাসওয়ার্ড একই হতে হবে।";
+
+        return;
+
+      }
+
+      if (password !== password.trim()) {
+
+        setStatus(
+          "⚠️ Password Space Error",
+          "#facc15"
+        );
+
+        responseBox.textContent =
+
+          "পাসওয়ার্ডের শুরুতে অথবা শেষে " +
+          "অতিরিক্ত স্পেস রয়েছে।\n\n" +
+
+          "স্পেস সরিয়ে আবার চেষ্টা করো।";
+
+        return;
+
+      }
+
+      // Origin validation
+
+      if (window.location.origin !== EXPECTED_ORIGIN) {
+
+        setStatus(
+          "🔴 Origin Mismatch",
+          "#ff7070"
+        );
+
+        responseBox.textContent =
+
+          "অনুমোদিত GitHub Pages থেকে " +
+          "এই ফাইলটি ওপেন করো।\n\n" +
+
+          getOriginInfo() +
+
+          "\n\nসঠিক Test Page:\n" +
+
+          "https://atiqurrahman2202-star.github.io/" +
+          "Fascinated/test.html";
+
+        return;
+
+      }
+
+      // Loading state
 
       sendButton.disabled = true;
 
       sendButton.textContent =
         "Connecting...";
 
-      statusBox.textContent =
-        "🟡 Gemini AI-এর সঙ্গে যোগাযোগ করা হচ্ছে...";
+      setStatus(
+        "🟡 Gemini AI-এর সঙ্গে যোগাযোগ করা হচ্ছে...",
+        "#facc15"
+      );
 
       responseBox.textContent =
         "Fascinated উত্তর তৈরি করছে...";
 
-      const controller = new AbortController();
+      // Request timeout
+
+      const controller =
+        new AbortController();
 
       const timeout = setTimeout(() => {
+
         controller.abort();
-      }, 60000);
+
+      }, REQUEST_TIMEOUT);
 
       try {
 
-        const response = await fetch(WORKER_URL, {
+        // ======================================
+        // Cloudflare Worker Request
+        // ======================================
 
-          method: "POST",
+        const response = await fetch(
+          WORKER_URL,
+          {
 
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + password
-          },
+            method: "POST",
 
-          body: JSON.stringify({
-            message: message,
-            history: []
-          }),
+            mode: "cors",
 
-          signal: controller.signal
+            credentials: "omit",
 
-        });
+            cache: "no-store",
 
-        const data = await response.json();
+            headers: {
 
-        if (response.ok && data.success && data.reply) {
+              "Content-Type":
+                "application/json",
 
-          statusBox.textContent =
-            "🟢 Gemini AI Connected Successfully";
+              "Accept":
+                "application/json",
+
+              "Authorization":
+                "Bearer " + password
+
+            },
+
+            body: JSON.stringify({
+
+              message: message,
+
+              history: []
+
+            }),
+
+            signal: controller.signal
+
+          }
+        );
+
+        // ======================================
+        // Read Worker Response
+        // ======================================
+
+        const rawResponse =
+          await response.text();
+
+        let data = null;
+
+        try {
+
+          data = JSON.parse(rawResponse);
+
+        } catch (parseError) {
+
+          setStatus(
+            "🔴 Invalid Server Response",
+            "#ff7070"
+          );
 
           responseBox.textContent =
-            "Fascinated 🌸\n\n" + data.reply;
 
-        } else {
+            "Worker থেকে সঠিক JSON উত্তর " +
+            "পাওয়া যায়নি।\n\n" +
 
-          statusBox.textContent =
-            "🔴 Connection Failed — " +
-            response.status;
+            "HTTP Status: " +
+            response.status +
 
-          responseBox.textContent =
-            (data.error || "অজানা সমস্যা হয়েছে।") +
-            (data.apiStatus
-              ? "\nGemini Status: " + data.apiStatus
-              : "");
+            "\n\nResponse Type:\n" +
+
+            (
+              response.headers.get("content-type") ||
+              "Unknown"
+            ) +
+
+            "\n\n" +
+
+            getOriginInfo();
+
+          return;
 
         }
 
-      } catch (error) {
+        // Validate JSON structure
 
-        statusBox.textContent =
-          "🔴 Connection Error";
+        if (
+          !data ||
+          typeof data !== "object" ||
+          Array.isArray(data)
+        ) {
 
-        if (error.name === "AbortError") {
+          setStatus(
+            "🔴 Invalid JSON Structure",
+            "#ff7070"
+          );
 
           responseBox.textContent =
-            "উত্তর পেতে বেশি সময় লাগছে। আবার চেষ্টা করো।";
+
+            "Worker-এর Response Format সঠিক নয়।" +
+
+            "\n\nHTTP Status: " +
+            response.status;
+
+          return;
+
+        }
+
+        // ======================================
+        // Successful AI Response
+        // ======================================
+
+        if (
+
+          response.ok &&
+
+          data.success === true &&
+
+          typeof data.reply === "string" &&
+
+          data.reply.trim()
+
+        ) {
+
+          setStatus(
+            "🟢 Gemini AI Connected Successfully",
+            "#4ade80"
+          );
+
+          responseBox.textContent =
+
+            "Fascinated 🌸\n\n" +
+
+            data.reply.trim();
+
+          return;
+
+        }
+
+        // ======================================
+        // Server Error Handling
+        // ======================================
+
+        setStatus(
+          "🔴 Connection Failed — " +
+          response.status,
+          "#ff7070"
+        );
+
+        let errorMessage = "";
+
+        if (
+
+          typeof data.error === "string" &&
+
+          data.error.trim()
+
+        ) {
+
+          errorMessage = data.error;
+
+        } else if (
+
+          data.error &&
+
+          typeof data.error.message === "string"
+
+        ) {
+
+          errorMessage = data.error.message;
+
+        } else if (
+
+          typeof data.message === "string"
+
+        ) {
+
+          errorMessage = data.message;
+
+        } else if (response.ok) {
+
+          errorMessage =
+
+            "Worker থেকে প্রত্যাশিত AI উত্তর " +
+            "পাওয়া যায়নি।";
 
         } else {
 
+          errorMessage =
+            getHttpError(response.status);
+
+        }
+
+        errorMessage +=
+
+          "\n\nHTTP Status: " +
+
+          response.status;
+
+        if (data.apiStatus != null) {
+
+          errorMessage +=
+
+            "\nGemini Status: " +
+
+            data.apiStatus;
+
+        }
+
+        if (response.status === 401) {
+
+          errorMessage +=
+
+            "\n\nAPP_PASSWORD সঠিক আছে কি না " +
+            "যাচাই করো।";
+
+        }
+
+        if (response.status === 403) {
+
+          errorMessage +=
+
+            "\n\n" +
+
+            getOriginInfo();
+
+        }
+
+        if (response.status === 429) {
+
+          errorMessage +=
+
+            "\n\nকিছুক্ষণ অপেক্ষা করে " +
+            "আবার চেষ্টা করো।";
+
+        }
+
+        responseBox.textContent =
+          errorMessage;
+
+      } catch (error) {
+
+        // ======================================
+        // Timeout Error
+        // ======================================
+
+        if (error.name === "AbortError") {
+
+          setStatus(
+            "🔴 Request Timeout",
+            "#ff7070"
+          );
+
           responseBox.textContent =
+
+            "৬০ সেকেন্ডের মধ্যে সম্পূর্ণ উত্তর " +
+            "পাওয়া যায়নি।\n\n" +
+
+            "আবার চেষ্টা করো।";
+
+        }
+
+        // ======================================
+        // Offline Error
+        // ======================================
+
+        else if (!navigator.onLine) {
+
+          setStatus(
+            "🔴 Internet Connection Error",
+            "#ff7070"
+          );
+
+          responseBox.textContent =
+
+            "ব্রাউজার বর্তমানে Offline দেখাচ্ছে।\n\n" +
+
+            "ইন্টারনেট সংযোগ পরীক্ষা করো।";
+
+        }
+
+        // ======================================
+        // Network / CORS Error
+        // ======================================
+
+        else {
+
+          setStatus(
+            "🔴 Connection Error",
+            "#ff7070"
+          );
+
+          responseBox.textContent =
+
+            "Worker-এর উত্তর পড়া যায়নি।\n\n" +
+
             "সম্ভাব্য সমস্যা:\n\n" +
-            "১. ALLOWED_ORIGIN সঠিক নয়।\n" +
-            "২. ইন্টারনেট সংযোগে সমস্যা।\n" +
-            "৩. Worker URL অথবা CORS সমস্যা।\n" +
-            "৪. পাসওয়ার্ডে অসমর্থিত অক্ষর রয়েছে।\n\n" +
-            "Current Origin:\n" +
-            window.location.origin +
-            "\n\nError:\n" +
+
+            "১. Worker CORS Configuration।\n" +
+
+            "২. ALLOWED_ORIGIN সঠিক নয়।\n" +
+
+            "৩. OPTIONS Preflight সমস্যা।\n" +
+
+            "৪. Authorization Header অনুমোদিত নয়।\n" +
+
+            "৫. ইন্টারনেট অথবা DNS সমস্যা।\n" +
+
+            "৬. Cloudflare Worker সমস্যা।\n\n" +
+
+            "━━━━━━━━━━━━━━━━\n\n" +
+
+            getOriginInfo() +
+
+            "\n\nWorker URL:\n" +
+
+            WORKER_URL +
+
+            "\n\nError Name:\n" +
+
+            error.name +
+
+            "\n\nError Message:\n" +
+
             error.message;
 
         }
@@ -308,9 +828,17 @@
 
     }
 
-    sendButton.addEventListener("click", testAI);
+    // ==========================================
+    // Send Button Event
+    // ==========================================
+
+    sendButton.addEventListener(
+      "click",
+      testAI
+    );
 
   </script>
 
 </body>
+
 </html>
